@@ -978,12 +978,14 @@ class Component extends DCLogic {
           const im = await loadImg(f);
           let w = im.naturalWidth, h = im.naturalHeight;
           if (mx && Math.max(w, h) > mx) { const k = mx / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+          if (w * h > 64e6) { const k2 = Math.sqrt(64e6 / (w * h)); w = Math.max(1, Math.floor(w * k2)); h = Math.max(1, Math.floor(h * k2)); }
           const c = document.createElement('canvas'); c.width = w; c.height = h;
           const g = c.getContext('2d');
           if (fm.ext === 'jpg' || fm.ext === 'pdf') { g.fillStyle = st.cbg || '#FFFFFF'; g.fillRect(0, 0, w, h); }
           g.drawImage(im, 0, 0, w, h);
           const blob = await new Promise((r) => c.toBlob(r, fm.mime, q));
-          if (!blob || (fm.ext === 'webp' && blob.type !== 'image/webp')) throw { webp: true };
+          if (fm.ext === 'webp' && (!blob || blob.type !== 'image/webp')) throw { webp: true };
+          if (!blob) throw new Error('blob');
           const base = f.name.replace(/\.[^.]+$/, '') || 'image';
           if (fm.ext === 'pdf') jp.push({ w, h, bytes: new Uint8Array(await blob.arrayBuffer()) });
           else outs.push({ name: base + '.' + fm.ext, blob, src: f.size });
