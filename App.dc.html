@@ -1,0 +1,1625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixelway Workspace</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Standalone shim: browser-native download, no platform storage. */
+window.claude = { use: async function (name) {
+  if (name !== 'downloads') return null;
+  return { save: async function (o) {
+    var blob = o.data instanceof Blob ? o.data : new Blob([o.data]);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = o.filename; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    return { status: 'saved' };
+  } };
+} };
+</script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800;900&family=Playfair+Display:wght@400;700&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--bg,#FAF9F7);font-family:'Inter','Noto Sans SC',system-ui,sans-serif;color:var(--ink,#1D1B18)}
+*{box-sizing:border-box}
+a{color:var(--ink,#1D1B18);text-decoration:none}
+a:hover{color:var(--olive-t,#5A6B47)}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #5A6B47;outline-offset:3px}
+.mg-in{transition:transform .3s cubic-bezier(.2,.9,.3,1.25),box-shadow .3s,background .3s}
+.mg-in:hover{box-shadow:0 10px 28px rgba(75,55,45,0.35)}
+.mg-in:active{scale:.94}
+.mg-ic{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.mg-in:hover .mg-ic{transform:rotate(-45deg) scale(1.08)}
+.dk{position:relative;transform-origin:50% 100%;transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
+.dk:hover{transform:scale(1.4);z-index:3}
+.dk:hover + .dk,.dk:has(+ .dk:hover){transform:scale(1.2);z-index:2}
+.dk:hover + .dk + .dk,.dk:has(+ .dk + .dk:hover){transform:scale(1.08)}
+.dk:active{scale:.92}
+.dk[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(6px) scale(.85);padding:5px 11px;border-radius:9px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:600 9px 'Inter','Noto Sans SC',sans-serif;white-space:nowrap;border:1px solid var(--line,#E8E3DA);box-shadow:0 6px 18px rgba(59,36,22,0.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1)}
+.dk[data-tip]:hover::after{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+.dk-s{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.dk-s:hover{filter:brightness(.97)}
+.dk-s:active{scale:.94}
+.pop{animation:selPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes peel{0%,100%{width:22px;height:22px}50%{width:44px;height:44px}}
+@keyframes selPop{0%{scale:.86}60%{scale:1.14}100%{scale:1}}
+@keyframes shadeA{0%{opacity:0}45%{opacity:.7}100%{opacity:0}}
+@keyframes shadeB{0%{opacity:0}45%{opacity:.7}100%{opacity:0}}
+@keyframes liftA{0%{scale:1}45%{scale:1.02}100%{scale:1}}
+@keyframes liftB{0%{scale:1}45%{scale:1.02}100%{scale:1}}
+@keyframes castA{0%{opacity:0}45%{opacity:.55}100%{opacity:0}}
+@keyframes castB{0%{opacity:0}45%{opacity:.55}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){[style*="shade"],[style*="lift"],[style*="cast"]{animation:none!important}.mg-in,.mg-ic,.dk,.dk-s,.pop{transition:none!important;animation:none!important}}
+@media(max-width:760px){.navhome{display:none!important}}
+
+</style>
+</helmet>
+
+<div lang="{{htmlLang}}" style="width:100%;min-height:100vh;background:var(--bg,#FAF9F7);color:var(--ink,#1D1B18);font-family:'Inter','Noto Sans SC',system-ui,sans-serif;overflow-x:clip">
+
+<!-- NAV -->
+<header style="position:sticky;top:0;z-index:50;padding:12px 16px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;max-width:1200px;margin:0 auto;padding:6px 8px 6px 24px;border:1px solid var(--line,#E8E3DA);border-radius:999px;background:rgba(255,255,255,0.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 2px rgba(59,36,22,0.06),0 8px 24px rgba(59,36,22,0.08)">
+  <a href="Main.dc.html" style="display:flex;align-items:center;gap:10px;min-height:44px;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:15px;letter-spacing:-0.02em">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4B372D" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M12 6.5v11M7.2 9.25l9.6 5.5M7.2 14.75l9.6-5.5"/></svg>
+    <span>{{t.brand}}</span>
+  </a>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:14px">
+    <a class="navhome" href="Main.dc.html" style="padding:12px 0;font-size:10px;font-weight:500">{{t.home}}</a>
+    <div role="group" aria-label="Language" style="display:inline-flex;padding:3px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF)">
+      <button class="dk-s" aria-pressed="{{isEn}}" onClick="{{pickEn}}" style="min-height:44px;min-width:48px;padding:0 14px;border:0;border-radius:999px;font-size:10px;font-weight:600;transition:background .3s,color .3s;background:{{enBg}};color:{{enFg}}">EN</button>
+      <button class="dk-s" aria-pressed="{{isZh}}" onClick="{{pickZh}}" style="min-height:44px;min-width:48px;padding:0 14px;border:0;border-radius:999px;font-size:10px;font-weight:600;transition:background .3s,color .3s;background:{{zhBg}};color:{{zhFg}}">中文</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);font-size:10px;font-weight:600">
+      <span style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--brand-b,#4B372D);color:#FFFFFF">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+      </span>
+      {{t.guest}}
+    </div>
+  </div>
+</div>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:40px 24px 88px">
+  <input id="pw-file" type="file" multiple accept="{{accept}}" onChange="{{onFiles}}" style="display:none" aria-label="{{t.chooseFiles}}">
+  <div style="font-size:9px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--olive-t,#5A6B47)">{{t.eyebrow}}</div>
+  <h1 style="margin:12px 0 0;max-width:720px;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,36px);line-height:1.2;letter-spacing:{{ls}}">{{t.title}}</h1>
+
+  <!-- tool dock -->
+  <div style="margin-top:28px;padding:68px 24px 24px;border:1px solid var(--line,#E8E3DA);border-radius:28px;background:var(--card,#FFFFFF);text-align:center">
+    <div role="group" aria-label="{{t.tools}}" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px">
+      <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="5">
+        <button class="dk" data-tip="{{tab.label}}" aria-label="{{tab.label}}" aria-pressed="{{tab.on}}" onClick="{{tab.pick}}" style="display:flex;align-items:center;justify-content:center;width:64px;height:64px;border:1px solid {{tab.border}};border-radius:18px;background:{{tab.bg}};color:{{tab.fg}};box-shadow:{{tab.shadow}}">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tab.icon}}"/></svg>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:26px">
+      <sc-for list="{{dots}}" as="d" hint-placeholder-count="5">
+        <span style="display:block;width:{{d.size}}px;height:{{d.size}}px;border-radius:50%;background:{{d.bg}};transition:width .3s cubic-bezier(.3,1.5,.5,1),height .3s cubic-bezier(.3,1.5,.5,1),background .3s"></span>
+      </sc-for>
+    </div>
+    <div role="status" style="margin-top:12px;font-size:12px;font-weight:700">{{catName}}</div>
+    <div style="margin-top:6px;font-size:9px;color:var(--sub,#6B5F54)">{{t.dockHint}}</div>
+  </div>
+
+  <sc-if value="{{showMenu}}" hint-placeholder-val="{{false}}">
+  <div style="margin-top:16px;padding:30px 32px;border:1px solid var(--line,#E8E3DA);border-radius:28px;background:var(--card,#FFFFFF)">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px 44px">
+      <sc-for list="{{menu}}" as="g" hint-placeholder-count="3">
+        <div>
+          <div style="padding-bottom:12px;border-bottom:1px solid var(--line,#E8E3DA);font-size:10px;font-weight:700;letter-spacing:0.04em;color:var(--sub,#6B5F54)">{{g.title}}</div>
+          <sc-for list="{{g.items}}" as="m" hint-placeholder-count="5">
+            <button class="dk-s"  aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin-top:4px;padding:0 6px;border:0;border-radius:12px;background:{{m.rowBg}};text-align:left;color:{{m.color}}">
+              <span style="display:flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:8px;background:{{m.bg}};color:{{m.fg}};font-size:{{m.bfs}}px;font-weight:800">{{m.badge}}</span>
+              <span style="font-size:11px;font-weight:{{m.fw}}">{{m.label}}</span>
+              <span style="font-size:8px;font-weight:500;color:var(--sub,#8A7C6E)">{{m.tag}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{showNote}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line,#E8E3DA);font-size:9px;line-height:1.7;color:var(--sub,#8A7C6E)">{{t.menuNote}}</div>
+    </sc-if>
+  </div>
+
+  </sc-if>
+
+  <sc-if value="{{showGeneric}}" hint-placeholder-val="{{false}}">
+  <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:20px;align-items:flex-start">
+
+    <!-- work area -->
+    <section style="flex:2 1 560px;min-width:0;padding:28px;border:1px solid var(--line,#E8E3DA);border-radius:24px;background:var(--card,#FFFFFF)">
+      <h2 style="margin:0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(16px,2.2vw,22px);letter-spacing:{{ls}}">{{cur.name}}</h2>
+      <p style="margin:8px 0 0;max-width:560px;font-size:11px;line-height:1.7;color:var(--sub,#6B5F54)">{{cur.desc}}</p>
+
+      <div onDragOver="{{onDragOver}}" onDragLeave="{{onDragLeave}}" onDrop="{{onDrop}}" style="margin-top:24px;padding:28px;border:1.5px dashed {{dropBorder}};border-radius:24px;background:var(--card,#FFFFFF);transition:border-color .3s,box-shadow .3s;box-shadow:{{dropGlow}}">
+
+        <sc-if value="{{isIdle}}" hint-placeholder-val="{{true}}">
+          <div style="display:flex;align-items:center;gap:16px">
+            <div style="display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:16px;background:var(--tint,#F3E8DD);color:var(--olive-t,#5A6B47)">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 20h16"/></svg>
+            </div>
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:13px">{{cur.drop}}</div>
+              <div style="margin-top:4px;font-size:10px;line-height:1.5;color:var(--sub,#6B5F54)">{{cur.hint}}</div>
+            </div>
+          </div>
+          <div onMouseMove="{{mg.choose.move}}" onMouseLeave="{{mg.choose.leave}}" style="margin:6px -14px -14px;padding:14px">
+            <button class="mg-in" onClick="{{start}}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 8px 0 28px;border:0;border-radius:999px;background:{{accent}};color:#FFFFFF;font-weight:600;font-size:12px;transform:{{mg.choose.tf}}">
+              <span style="flex:1;text-align:center">{{t.chooseFiles}}</span>
+              <span class="mg-ic" style="display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--card,#FFFFFF);color:{{accent}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg></span>
+            </button>
+          </div>
+          <div style="margin-top:14px;text-align:center;font-size:9px;color:var(--sub,#6B5F54)">{{t.dragHint}}</div>
+          <div role="status" style="margin-top:8px;text-align:center;font-size:10px;font-weight:600;color:#A4472F">{{errMsg}}</div>
+          <sc-if value="{{isFlipTool}}" hint-placeholder-val="{{false}}">
+            <div style="display:none;margin-top:18px;padding-top:18px;border-top:1px solid var(--line,#E8E3DA);flex-wrap:wrap;gap:10px;align-items:center">
+              <label for="pw-code" style="font-size:10px;font-weight:600;color:var(--sub,#6B5F54)">{{t.haveCode}}</label>
+              <input id="pw-code" type="text" value="{{codeIn}}" onChange="{{onCode}}" placeholder="{{t.codePh}}" style="flex:1 1 140px;min-height:44px;padding:0 14px;border:1px solid var(--line,#C9BDA3);border-radius:999px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 11px 'Inter',sans-serif">
+              <button class="mg-in" onClick="{{openCode}}" style="min-height:44px;padding:0 22px;border:1px solid var(--line,#C9BDA3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-weight:600;font-size:11px">{{t.open}}</button>
+            </div>
+          </sc-if>
+          <div style="margin-top:6px;text-align:center;font-size:9px;color:var(--sub,#8A7C6E)">{{demoNote}}</div>
+        </sc-if>
+
+        <sc-if value="{{isBusy}}" hint-placeholder-val="{{false}}">
+          <div style="font-weight:600;font-size:13px">{{t.working}}</div>
+          <div style="margin-top:6px;font-size:10px;color:var(--sub,#6B5F54)">{{cur.busy}}</div>
+          <div style="margin-top:24px;height:8px;border-radius:999px;background:var(--line,#E4DED3);overflow:hidden">
+            <div style="height:100%;width:{{prog}}%;border-radius:999px;background:linear-gradient(90deg,#5A6B47,#8A9A76);transition:width 2s cubic-bezier(.3,.7,.2,1)"></div>
+          </div>
+          <div style="margin-top:20px;font-size:9px;color:var(--sub,#6B5F54)">{{t.localNote}}</div>
+        </sc-if>
+
+        <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;align-items:center;gap:16px">
+            <div style="display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:50%;background:{{accent}};color:#FFFFFF">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:13px">{{cur.done}}</div>
+              <div style="margin-top:4px;font-size:10px;color:var(--sub,#6B5F54)">{{meta}}</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:20px">
+            <button class="mg-in" onClick="{{download}}" style="flex:1 1 200px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:999px;background:{{accent}};color:#FFFFFF;font-weight:600;font-size:11px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
+              {{cur.dl}}
+            </button>
+            <button class="mg-in" onClick="{{reset}}" style="flex:1 1 140px;min-height:52px;border:1px solid var(--line,#C9BDA3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-weight:600;font-size:11px">{{t.again}}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isFlip}}" hint-placeholder-val="{{false}}">
+          <div style="padding:28px 12px;border-radius:20px;background:{{fb.stage}};overflow:hidden">
+            <div style="perspective:2200px;display:flex;justify-content:center;padding:14px 0">
+              <div onPointerDown="{{fb.pd}}" onPointerMove="{{fb.pm}}" onPointerUp="{{fb.pu}}" onPointerCancel="{{fb.pu}}" style="position:relative;width:min(100%,{{fb.w2}}px);aspect-ratio:{{fb.ratio2}};max-width:100%;transform:{{fb.shift}};transition:transform {{fb.slide}}s cubic-bezier(.3,.1,.2,1);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab">
+                <div style="position:absolute;left:-9px;top:-9px;width:calc(50% + 9px);height:calc(100% + 18px);border-radius:12px 0 0 12px;background:{{fb.cover}};box-shadow:0 18px 30px -12px rgba(0,0,0,0.55);opacity:{{fb.coverL}};transition:opacity .5s"></div>
+                <div style="position:absolute;left:50%;top:-9px;width:calc(50% + 9px);height:calc(100% + 18px);border-radius:0 12px 12px 0;background:{{fb.cover}};box-shadow:0 18px 30px -12px rgba(0,0,0,0.55);opacity:{{fb.coverR}};transition:opacity .5s"></div>
+                <div style="position:absolute;left:0;top:0;width:50%;height:100%;border-radius:6px 0 0 6px;background:{{fb.paper}};box-shadow:inset -10px 0 14px -10px rgba(0,0,0,0.25);opacity:{{fb.coverL}};transition:opacity .5s"></div>
+                <div style="position:absolute;left:50%;top:0;width:50%;height:100%;border-radius:0 6px 6px 0;background:{{fb.paper}};opacity:{{fb.coverR}};transition:opacity .5s"></div>
+                <div style="position:absolute;left:calc(0px - {{fb.edgeL}}px);top:3px;width:{{fb.edgeL}}px;height:calc(100% - 6px);background:repeating-linear-gradient(90deg,var(--tint,#EDE5D6) 0 1px,var(--line,#CFC5B2) 1px 2px);border-radius:3px 0 0 3px;opacity:{{fb.coverL}}"></div>
+                <div style="position:absolute;right:calc(0px - {{fb.edgeR}}px);top:3px;width:{{fb.edgeR}}px;height:calc(100% - 6px);background:repeating-linear-gradient(90deg,var(--line,#CFC5B2) 0 1px,var(--tint,#EDE5D6) 1px 2px);border-radius:0 3px 3px 0;opacity:{{fb.coverR}}"></div>
+                <div style="position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d">
+                  <sc-for list="{{fb.leaves}}" as="l" hint-placeholder-count="3">
+                    <div style="position:absolute;left:50%;top:0;width:50%;height:100%;transform-style:preserve-3d;transform-origin:left center;transform:{{l.tf}};transition:{{l.trans}};z-index:{{l.z}};animation:{{l.lift}}">
+                      <div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:{{fb.paper}};border-radius:0 6px 6px 0;overflow:hidden;box-shadow:inset 12px 0 16px -12px rgba(0,0,0,0.3),0 2px 8px rgba(0,0,0,0.2)">
+                        <img src="{{l.front}}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;display:block">
+                        <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0.42),rgba(0,0,0,0) 70%);opacity:{{l.shO}};animation:{{l.shade}}"></div>
+                      </div>
+                      <div style="position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);background:{{fb.paper}};border-radius:6px 0 0 6px;overflow:hidden;box-shadow:inset -12px 0 16px -12px rgba(0,0,0,0.3)">
+                        <img src="{{l.back}}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;display:{{l.backShow}}">
+                        <div style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(0,0,0,0.42),rgba(0,0,0,0) 70%);opacity:{{l.shO}};animation:{{l.shade}}"></div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:6px;background:radial-gradient(ellipse at 50% 100%,rgba(0,0,0,0.38),rgba(0,0,0,0) 65%);opacity:{{fb.castOp}};animation:{{fb.cast}};z-index:999"></div>
+                <div style="position:absolute;left:calc(50% - 14px);top:0;width:28px;height:100%;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,0.28) 50%,rgba(0,0,0,0));opacity:{{fb.spine}};transition:opacity .5s;z-index:998"></div>
+
+                <div style="position:absolute;right:0;bottom:0;width:24px;height:24px;pointer-events:none;z-index:1000;opacity:{{fb.cornerR}};transition:opacity .4s;animation:peel 2.6s ease-in-out infinite"><div style="position:absolute;inset:0;background:rgba(0,0,0,0.28);clip-path:polygon(0 100%,100% 0,100% 100%);filter:blur(3px);transform:translate(-2px,-2px)"></div><div style="position:absolute;inset:0;background:linear-gradient(315deg,{{fb.paper}} 0%,rgba(0,0,0,0.16) 100%);clip-path:polygon(0 100%,100% 0,100% 100%)"></div></div>
+                <div style="position:absolute;left:0;bottom:0;width:24px;height:24px;pointer-events:none;z-index:1000;opacity:{{fb.cornerL}};transition:opacity .4s;animation:peel 2.6s ease-in-out .4s infinite"><div style="position:absolute;inset:0;background:rgba(0,0,0,0.28);clip-path:polygon(0 0,100% 100%,0 100%);filter:blur(3px);transform:translate(2px,-2px)"></div><div style="position:absolute;inset:0;background:linear-gradient(45deg,{{fb.paper}} 0%,rgba(0,0,0,0.16) 100%);clip-path:polygon(0 0,100% 100%,0 100%)"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px">
+              <button class="dk-s" onClick="{{fb.prev}}" aria-label="{{fb.prevL}}" style="display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid rgba(255,255,255,0.4);border-radius:50%;background:rgba(255,255,255,0.9);color:var(--brand-t,#4B372D);opacity:{{fb.prevO}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <div role="status" style="min-width:90px;text-align:center;font-size:10px;font-weight:600;color:#FFFFFF">{{fb.label}}</div>
+              <button class="dk-s" onClick="{{fb.next}}" aria-label="{{fb.nextL}}" style="display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid rgba(255,255,255,0.4);border-radius:50%;background:rgba(255,255,255,0.9);color:var(--brand-t,#4B372D);opacity:{{fb.nextO}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+            <div style="margin-top:12px;text-align:center;font-size:9px;line-height:1.6;color:rgba(255,255,255,0.8)">{{fb.hint}}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
+            <button class="mg-in" onClick="{{exportHtml}}" style="flex:1 1 200px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:999px;background:{{accent}};color:#FFFFFF;font-weight:600;font-size:11px;opacity:{{exportO}}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+                {{exportLabel}}
+              </button>
+            <button class="mg-in" onClick="{{share}}" style="flex:1 1 200px;display:none;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:999px;background:{{accent}};color:#FFFFFF;font-weight:600;font-size:11px;opacity:{{shareO}}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>
+                {{shareLabel}}
+              </button>
+            <button class="mg-in" onClick="{{reset}}" style="flex:1 1 140px;min-height:52px;border:1px solid var(--line,#C9BDA3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-weight:600;font-size:11px">{{t.again}}</button>
+          </div>
+          <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{shareErrMsg}}</div>
+          <sc-if value="{{hasShare}}" hint-placeholder-val="{{false}}">
+            <div style="margin-top:14px;padding:18px;border:1px solid var(--line,#E4DED3);border-radius:18px;background:var(--bg,#FAF9F7)">
+              <label for="pw-link" style="display:block;font-size:10px;font-weight:700">{{t.linkLabel}}</label>
+              <input id="pw-link" type="text" readonly value="{{shareLink}}" onFocus="{{selectAll}}" style="width:100%;margin-top:8px;min-height:44px;padding:0 14px;border:1px solid var(--line,#C9BDA3);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 11px 'Inter',sans-serif">
+              <div style="margin-top:10px;font-size:10px;color:var(--sub,#6B5F54)">{{t.codeLabel}} <b style="color:var(--ink,#1D1B18);letter-spacing:0.08em">{{shareCode}}</b></div>
+              <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{t.shareNote}}</div>
+            </div>
+          </sc-if>
+        </sc-if>
+
+      </div>
+    </section>
+
+    <!-- options -->
+    <aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px">
+      <sc-if value="{{showOptions}}" hint-placeholder-val="{{true}}">
+      <section style="padding:28px;border:1px solid var(--line,#E8E3DA);border-radius:24px;background:var(--card,#FFFFFF)">
+        <h2 style="margin:0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:15px">{{t.options}}</h2>
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <div style="margin-top:22px">
+            <div style="font-size:10px;font-weight:600;color:var(--sub,#6B5F54)">{{g.label}}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+              <sc-for list="{{g.choices}}" as="c" hint-placeholder-count="3">
+                <button class="dk-s {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="min-height:44px;padding:0 14px;border:1px solid {{c.border}};border-radius:999px;font-size:10px;font-weight:600;transition:background .25s,color .25s,border-color .25s;background:{{c.bg}};color:{{c.fg}}">{{c.text}}</button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+      </sc-if>
+
+      <section style="display:flex;gap:14px;padding:22px 28px;border:1px solid var(--line,#E8E3DA);border-radius:24px;background:var(--card,#FFFFFF)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A6B47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+        <div>
+          <div style="font-size:11px;font-weight:700">{{t.privacyH}}</div>
+          <div style="margin-top:4px;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{t.privacyP}}</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+  </sc-if>
+  <sc-if value="{{isSoon}}" hint-placeholder-val="{{false}}">
+  <div style="margin-top:20px;padding:32px;border:1px solid var(--line,#E8E3DA);border-radius:28px;background:var(--card,#FFFFFF)">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+      <span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:{{soon.bg}};color:{{soon.fg}};font-size:13px;font-weight:800">{{soon.badge}}</span>
+      <h2 style="margin:0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(16px,2.2vw,22px)">{{soon.name}}</h2>
+      <span style="padding:4px 12px;border-radius:999px;background:var(--tint,#F3E8DD);color:var(--brand-t,#4B372D);font-size:9px;font-weight:700">{{t.soonTag}}</span>
+    </div>
+    <p style="margin:16px 0 0;max-width:620px;font-size:11px;line-height:1.7;color:var(--sub,#6B5F54)">{{soon.desc}}</p>
+    <p style="margin:10px 0 0;max-width:620px;font-size:11px;line-height:1.7;color:var(--sub,#6B5F54)">{{soon.why}}</p>
+    <button class="mg-in" onClick="{{soon.go}}" style="min-height:48px;margin-top:20px;padding:0 26px;border:0;border-radius:999px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px">{{t.soonGo}}</button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isPdfTool}}" hint-placeholder-val="{{false}}">
+  <div style="position:relative;margin-top:16px;padding:30px 32px;border:1px solid var(--line,#E4DED3);border-radius:28px;background:var(--bg,#FAF9F7)">
+    <span style="position:absolute;top:22px;right:24px;padding:7px 16px;border-radius:999px;background:var(--tint,#F3E8DD);color:var(--brand-t,#4B372D);font-size:9px;font-weight:700">{{t.pfLocal}}</span>
+    <input id="pw-pdf" type="file" accept="application/pdf,.pdf" onChange="{{pf.onPick}}" style="display:none" aria-label="{{t.pfChoose}}">
+    <div style="display:flex;align-items:center;gap:10px;font-size:8px;font-weight:700;letter-spacing:0.16em;color:var(--olive-t,#5A6B47)"><span style="display:block;width:26px;height:1px;background:#5A6B47"></span>{{t.pfEyebrow}}</div>
+    <h2 style="margin:10px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(16px,2.2vw,22px)">{{t.pfTitle}}</h2>
+    <p style="margin:8px 0 0;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{t.pfDesc}}</p>
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line,#E8E3DA);display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
+      <button class="mg-in" onClick="{{pf.choose}}" style="min-height:48px;padding:0 22px;border:1px solid var(--line,#DAD5CB);border-radius:14px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font-weight:600;font-size:11px">{{t.pfChoose}}</button>
+      <span role="status" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--sub,#6B5F54)">{{pf.name}}</span>
+      <label for="pw-pfmt" style="font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.pfFmt}}</label>
+      <select id="pw-pfmt" value="{{pf.fmtIdx}}" onChange="{{pf.setFmt}}" style="min-height:44px;padding:0 12px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 11px 'Inter','Noto Sans SC',sans-serif">
+        <sc-for list="{{pf.fmtOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.text}}</option></sc-for>
+      </select>
+      <label for="pw-pres" style="font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.pfRes}}</label>
+      <select id="pw-pres" value="{{pf.scaleIdx}}" onChange="{{pf.setScale}}" style="min-height:44px;padding:0 12px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 11px 'Inter','Noto Sans SC',sans-serif">
+        <sc-for list="{{pf.scaleOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.text}}</option></sc-for>
+      </select>
+      <sc-if value="{{pf.showQ}}" hint-placeholder-val="{{true}}">
+        <label for="pw-pq" style="font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.pfQ}}</label>
+        <input id="pw-pq" type="range" min="40" max="100" step="1" value="{{pf.q}}" onChange="{{pf.setQ}}" style="width:120px;min-height:44px;accent-color:var(--brand-t,#4B372D)">
+      </sc-if>
+    </div>
+    <button class="mg-in" onClick="{{pf.go}}" style="width:100%;min-height:52px;margin-top:20px;border:0;border-radius:14px;background:{{pf.goBg}};color:#FFFFFF;font-weight:700;font-size:12px;pointer-events:{{pf.goPe}}">{{pf.goLabel}}</button>
+    <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{pf.err}}</div>
+    <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{t.pfNote}}</div>
+
+    <sc-if value="{{pf.done}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:18px;padding:18px;border:1px solid var(--tint,#E8DCCD);border-radius:18px;background:var(--tint,#F6EEE3)">
+        <div style="font-size:11px;font-weight:700;color:var(--brand-t,#4B372D)">{{pf.count}}</div>
+        <sc-for list="{{pf.results}}" as="r" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;margin-top:8px;border:1px solid var(--line,#E4DED3);border-radius:12px;background:var(--card,#FFFFFF)">
+            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">{{r.name}}</span>
+            <span style="flex:none;font-size:10px;color:var(--sub,#8A7C6E)">{{r.size}}</span>
+            <button class="mg-in" onClick="{{r.dl}}" style="flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:10px">{{t.cvDl}}</button>
+          </div>
+        </sc-for>
+        <sc-if value="{{pf.many}}" hint-placeholder-val="{{false}}">
+          <button class="mg-in" onClick="{{pf.all}}" style="width:100%;min-height:48px;margin-top:12px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:11px">{{t.cvAll}}</button>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isMergeTool}}" hint-placeholder-val="{{false}}">
+  <div style="margin-top:16px;padding:30px 32px;border:1px solid var(--line,#E4DED3);border-radius:28px;background:var(--bg,#FAF9F7)">
+    <input id="pw-mrg" type="file" multiple accept="application/pdf,.pdf,image/*" onChange="{{mg2.onPick}}" style="display:none" aria-label="{{mg2.choose}}">
+    <div style="display:flex;align-items:center;gap:10px;font-size:8px;font-weight:700;letter-spacing:0.16em;color:var(--olive-t,#5A6B47)"><span style="display:block;width:26px;height:1px;background:#5A6B47"></span>{{mg2.eyebrow}}</div>
+    <h2 style="margin:10px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(16px,2.2vw,22px)">{{mg2.title}}</h2>
+    <p style="margin:8px 0 0;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{mg2.desc}}</p>
+    <div onDragOver="{{onDragOver}}" onDragLeave="{{onDragLeave}}" onDrop="{{mg2.onDrop}}" style="margin-top:20px;padding:20px;border:1.5px dashed {{dropBorder}};border-radius:20px;background:var(--card,#FFFFFF);text-align:center">
+      <button class="mg-in" onClick="{{mg2.pick}}" style="min-height:48px;padding:0 26px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px">{{mg2.choose}}</button>
+      <div style="margin-top:8px;font-size:9px;color:var(--sub,#8A7C6E)">{{mg2.hint}}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+      <sc-for list="{{mg2.items}}" as="it" hint-placeholder-count="2">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:var(--card,#FFFFFF)">
+          <span style="flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--tint,#F3E8DD);color:var(--brand-t,#4B372D);font-size:9px;font-weight:800">{{it.badge}}</span>
+          <div style="flex:1 1 auto;min-width:0">
+            <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600">{{it.name}}</div>
+            <div style="font-size:9px;color:var(--sub,#6B5F54)">{{it.sub}}</div>
+          </div>
+          <button class="dk-s" aria-label="{{mg2.up}}" onClick="{{it.up}}" style="width:36px;height:36px;border:1px solid var(--line,#E4DED3);border-radius:10px;background:transparent;color:var(--brand-t,#4B372D);opacity:{{it.upOp}}">↑</button>
+          <button class="dk-s" aria-label="{{mg2.down}}" onClick="{{it.down}}" style="width:36px;height:36px;border:1px solid var(--line,#E4DED3);border-radius:10px;background:transparent;color:var(--brand-t,#4B372D);opacity:{{it.dnOp}}">↓</button>
+          <button class="dk-s" aria-label="{{mg2.remove}}" onClick="{{it.rm}}" style="width:36px;height:36px;border:1px solid var(--line,#E4DED3);border-radius:10px;background:transparent;color:#A4472F">×</button>
+        </div>
+      </sc-for>
+    </div>
+    <button class="mg-in" onClick="{{mg2.go}}" style="width:100%;min-height:52px;margin-top:18px;border:0;border-radius:14px;background:{{mg2.goBg}};color:#FFFFFF;font-weight:700;font-size:12px;pointer-events:{{mg2.goPe}}">{{mg2.goLabel}}</button>
+    <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{mg2.err}}</div>
+    <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{mg2.note}}</div>
+    <sc-if value="{{mg2.done}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:18px;padding:20px;border:1px solid var(--tint,#E8DCCD);border-radius:18px;background:var(--tint,#F6EEE3)">
+        <div style="font-size:11px;font-weight:700;color:var(--brand-t,#4B372D)">{{mg2.doneTxt}}</div>
+        <button class="mg-in" onClick="{{mg2.dl}}" style="width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px">{{mg2.dlTxt}}</button>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isCompressTool}}" hint-placeholder-val="{{false}}">
+  <div style="margin-top:16px;padding:30px 32px;border:1px solid var(--line,#E4DED3);border-radius:28px;background:var(--bg,#FAF9F7)">
+    <input id="pw-cmp" type="file" accept="application/pdf,.pdf,image/*" onChange="{{kp.onPick}}" style="display:none" aria-label="{{t.pfChoose}}">
+    <div style="display:flex;align-items:center;gap:10px;font-size:8px;font-weight:700;letter-spacing:0.16em;color:var(--olive-t,#5A6B47)"><span style="display:block;width:26px;height:1px;background:#5A6B47"></span>{{t.kzEyebrow}}</div>
+    <h2 style="margin:10px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:clamp(16px,2.2vw,22px)">{{t.kzTitle}}</h2>
+    <p style="margin:8px 0 0;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{t.kzDesc}}</p>
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line,#E8E3DA);display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px">
+      <button class="mg-in" onClick="{{kp.choose}}" style="min-height:48px;padding:0 22px;border:1px solid var(--line,#DAD5CB);border-radius:14px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font-weight:600;font-size:11px">{{t.kzChoose}}</button>
+      <span role="status" style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--sub,#6B5F54)">{{kp.name}}</span>
+    </div>
+    <div style="margin-top:18px;font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.kzLevel}}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+      <sc-for list="{{kp.levels}}" as="m" hint-placeholder-count="3">
+        <button class="dk-s" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="flex:1 1 140px;min-height:56px;padding:8px 12px;border:{{m.sw}} solid {{m.bd}};border-radius:14px;background:{{m.bg}};color:var(--ink,#1D1B18);text-align:center">
+          <div style="font-size:11px;font-weight:700">{{m.name}}</div>
+          <div style="margin-top:3px;font-size:9px;color:var(--sub,#6B5F54)">{{m.sub}}</div>
+        </button>
+      </sc-for>
+    </div>
+    <button class="mg-in" onClick="{{kp.go}}" style="width:100%;min-height:52px;margin-top:18px;border:0;border-radius:14px;background:{{kp.goBg}};color:#FFFFFF;font-weight:700;font-size:12px;pointer-events:{{kp.goPe}}">{{kp.goLabel}}</button>
+    <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{kp.err}}</div>
+    <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{t.kzNote}}</div>
+
+    <sc-if value="{{kp.done}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top:18px;padding:20px;border:1px solid var(--tint,#E8DCCD);border-radius:18px;background:var(--tint,#F6EEE3)">
+        <div style="font-size:11px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.kzDone}}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:12px;font-size:11px">
+          <div><span style="color:var(--sub,#6B5F54)">{{t.kzBefore}}</span> <b>{{kp.before}}</b></div>
+          <div><span style="color:var(--sub,#6B5F54)">{{t.kzAfter}}</span> <b>{{kp.after}}</b></div>
+          <div style="font-weight:700;color:var(--olive-t,#5A6B47)">{{kp.saved}}</div>
+        </div>
+        <sc-if value="{{kp.same}}" hint-placeholder-val="{{false}}">
+          <div style="margin-top:10px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{t.kzSame}}</div>
+        </sc-if>
+        <button class="mg-in" onClick="{{kp.dl}}" style="width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px">{{t.kzDl}}</button>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isEditTool}}" hint-placeholder-val="{{false}}">
+  <div style="margin-top:20px">
+    <div onDragOver="{{onDragOver}}" onDragLeave="{{onDragLeave}}" onDrop="{{onDrop}}" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:22px 28px;border:1.5px dashed {{dropBorder}};border-radius:22px;background:var(--card,#FFFFFF);transition:border-color .3s">
+      <div style="flex:1 1 320px;min-width:0">
+        <h2 style="margin:0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:15px">{{t.edOpen}}</h2>
+        <p style="margin:6px 0 0;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{t.edOpenSub}}</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+        <span role="status" style="font-size:10px;color:var(--sub,#6B5F54)">{{ed.status}}</span>
+        <button class="mg-in" onClick="{{blankPage}}" style="min-height:44px;padding:0 20px;border:1px solid var(--line,#C9BDA3);border-radius:999px;background:transparent;color:var(--ink,#1D1B18);font-weight:600;font-size:11px">{{t.blank}}</button>
+        <button class="mg-in" onClick="{{start}}" style="min-height:48px;padding:0 28px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px">{{t.edChoose}}</button>
+      </div>
+    </div>
+    <div role="status" style="margin-top:8px;font-size:10px;font-weight:600;color:#A4472F">{{errMsg}}</div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:14px;align-items:flex-start">
+      <div style="flex:1 1 480px;min-width:0;padding:20px 12px;border-radius:22px;background:var(--tint,#F6EEE3)">
+        <sc-if value="{{ed.multi}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px">
+            <button class="dk-s" onClick="{{ed.prev}}" aria-label="{{t.prevP}}" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line,#C9BDA3);border-radius:50%;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);opacity:{{ed.prevO}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <div role="status" style="min-width:110px;text-align:center;font-size:10px;font-weight:600">{{ed.pageLabel}}</div>
+            <button class="dk-s" onClick="{{ed.next}}" aria-label="{{t.nextP}}" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line,#C9BDA3);border-radius:50%;background:var(--card,#FFFFFF);color:var(--brand-t,#4B372D);opacity:{{ed.nextO}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ed.hasPages}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;justify-content:center">
+            <div data-page="1" style="position:relative;width:min(100%,640px);aspect-ratio:{{ed.ratio}};container-type:inline-size;background:var(--card,#FFFFFF);box-shadow:0 10px 30px rgba(59,36,22,0.16);overflow:hidden;touch-action:none;user-select:none">
+              <img src="{{ed.url}}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none">
+              <sc-for list="{{ed.items}}" as="it" hint-placeholder-count="2">
+                <div onPointerDown="{{it.down}}" onPointerMove="{{it.move}}" onPointerUp="{{it.up}}" style="position:absolute;left:{{it.left}};top:{{it.top}};font-size:{{it.fs}};line-height:1.25;font-family:{{it.fam}};color:{{it.color}};font-weight:{{it.wt}};font-style:{{it.st}};background:{{it.bg}};padding:{{it.pad}};margin:{{it.mar}};white-space:pre;cursor:move;touch-action:none;outline:{{it.ol}};outline-offset:2px">{{it.t}}</div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ed.noPages}}" hint-placeholder-val="{{true}}">
+          <div style="padding:48px 16px;text-align:center;font-size:11px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.edEmpty}}</div>
+        </sc-if>
+      </div>
+
+      <aside style="flex:0 1 340px;min-width:260px;padding:26px;border:1px solid var(--line,#E8E3DA);border-radius:22px;background:var(--card,#FFFFFF)">
+        <div style="font-size:9px;font-weight:700;color:var(--olive-t,#5A6B47)">{{t.edPanel}}</div>
+        <h2 style="margin:8px 0 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:17px">{{ed.title}}</h2>
+        <p style="margin:8px 0 0;font-size:10px;line-height:1.6;color:var(--sub,#6B5F54)">{{t.edHelp}}</p>
+
+        <button class="mg-in" onClick="{{ed.add}}" style="width:100%;min-height:48px;margin-top:18px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px;opacity:{{ed.addO}};pointer-events:{{ed.addPe}}">+ {{t.addText}}</button>
+
+        <div style="opacity:{{ed.dim}};pointer-events:{{ed.pe}};transition:opacity .25s">
+          <label for="pw-etext" style="display:block;margin-top:18px;font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.textL}}</label>
+          <textarea id="pw-etext" rows="2" value="{{ed.text}}" onChange="{{ed.setText}}" style="width:100%;margin-top:6px;padding:10px 14px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 12px 'Inter','Noto Sans SC',sans-serif;resize:vertical"></textarea>
+
+          <label for="pw-efont" style="display:block;margin-top:16px;font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.fontL}}</label>
+          <select id="pw-efont" value="{{ed.fontIdx}}" onChange="{{ed.setFont}}" style="width:100%;min-height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 12px 'Inter','Noto Sans SC',sans-serif">
+            <sc-for list="{{ed.fontOpts}}" as="o" hint-placeholder-count="5">
+              <option value="{{o.v}}" selected="{{o.sel}}">{{o.text}}</option>
+            </sc-for>
+          </select>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="dk-s" aria-pressed="{{ed.bOn}}" onClick="{{ed.toggleB}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:12px;font-weight:800;background:{{ed.bBg}};color:{{ed.bFg}}" aria-label="{{t.boldL}}">B</button>
+            <button class="dk-s" aria-pressed="{{ed.iOn}}" onClick="{{ed.toggleI}}" style="min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:12px;font-style:italic;background:{{ed.iBg}};color:{{ed.iFg}}" aria-label="{{t.italicL}}">I</button>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:16px">
+            <div style="flex:1 1 0;min-width:0">
+              <label for="pw-esize" style="display:block;font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.sizePt}}</label>
+              <input id="pw-esize" type="number" min="4" max="120" step="1" value="{{ed.pt}}" onChange="{{ed.setPt}}" style="width:100%;min-height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font:500 12px 'Inter',sans-serif">
+            </div>
+            <div style="flex:1 1 0;min-width:0">
+              <label for="pw-ecolor" style="display:block;font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.colorT}}</label>
+              <input id="pw-ecolor" type="color" value="{{ed.color}}" onChange="{{ed.setColor}}" style="width:100%;min-height:44px;margin-top:6px;padding:4px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF)">
+            </div>
+          </div>
+          <input type="range" min="4" max="120" step="1" value="{{ed.pt}}" onChange="{{ed.setPt}}" aria-label="{{t.sizePt}}" style="width:100%;min-height:36px;margin-top:6px;accent-color:var(--brand-t,#4B372D)">
+
+          <label for="pw-ecover" style="display:block;margin-top:12px;font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.coverL}}</label>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <input id="pw-ecover" type="color" value="{{ed.coverColor}}" onChange="{{ed.setCover}}" style="flex:1 1 auto;min-height:44px;padding:4px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF)">
+            <button class="dk-s" aria-pressed="{{ed.noCover}}" onClick="{{ed.clearCover}}" style="min-height:44px;padding:0 16px;border:1px solid var(--brand-t,#4B372D);border-radius:12px;font-size:11px;font-weight:600;background:{{ed.ncBg}};color:{{ed.ncFg}}">{{t.noCover}}</button>
+          </div>
+          <div style="margin-top:6px;font-size:9px;line-height:1.5;color:var(--sub,#8A7C6E)">{{t.coverHelp}}</div>
+
+          <button class="mg-in" onClick="{{ed.del}}" style="width:100%;min-height:48px;margin-top:16px;border:0;border-radius:14px;background:var(--tint,#F6EEE3);color:#A4472F;font-weight:700;font-size:11px">{{t.delText}}</button>
+        </div>
+
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--line,#E8E3DA)">
+          <button class="mg-in" onClick="{{ed.exp}}" style="width:100%;min-height:52px;border:0;border-radius:14px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:11px;opacity:{{ed.expO}};pointer-events:{{ed.expPe}}">{{ed.expLabel}}</button>
+          <div style="margin-top:8px;font-size:9px;line-height:1.5;color:var(--sub,#8A7C6E)">{{t.saveNote}}</div>
+          <button class="mg-in" onClick="{{reset}}" style="width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line,#C9BDA3);border-radius:14px;background:transparent;color:var(--ink,#1D1B18);font-weight:600;font-size:11px">{{t.again}}</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isConvTool}}" hint-placeholder-val="{{false}}">
+  <div style="margin-top:20px;max-width:1160px;margin-left:auto;margin-right:auto">
+    <div style="padding:28px;border:1px solid var(--line,#E8E3DA);border-radius:28px;background:var(--card,#FFFFFF)">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+        <h2 style="margin:0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:15px">{{t.cvTitle}}</h2>
+        <div style="display:flex;align-items:center;gap:8px;font-size:10px;color:var(--sub,#6B5F54)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A6B47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+          {{t.cvLocal}}
+        </div>
+      </div>
+
+      <div onDragOver="{{onDragOver}}" onDragLeave="{{onDragLeave}}" onDrop="{{onDrop}}" style="margin-top:20px;padding:36px 20px;border:1.5px dashed {{dropBorder}};border-radius:20px;background:var(--bg,#FAF9F7);text-align:center;transition:border-color .3s,box-shadow .3s;box-shadow:{{dropGlow}}">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--tint,#F3E8DD);color:var(--olive-t,#5A6B47)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 20h16"/></svg>
+        </div>
+        <div style="margin-top:14px;font-weight:700;font-size:13px">{{t.cvDrop}}</div>
+        <div style="margin-top:8px;font-size:10px;color:var(--sub,#6B5F54)">{{t.cvHint}}</div>
+        <button class="mg-in" onClick="{{start}}" style="margin-top:16px;min-height:44px;padding:0 26px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:var(--card,#FFFFFF);color:var(--ink,#1D1B18);font-weight:600;font-size:11px">{{t.cvChoose}}</button>
+      </div>
+
+      <sc-if value="{{cv.hasFiles}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:700;color:var(--brand-t,#4B372D)">
+            <span>{{cv.count}}</span>
+            <button class="dk-s" onClick="{{cv.clear}}" style="min-height:44px;padding:0 12px;border:0;background:transparent;color:#A4472F;font-size:10px;font-weight:600">{{t.cvClear}}</button>
+          </div>
+          <sc-for list="{{cv.files}}" as="f" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;margin-top:6px;border:1px solid var(--tint,#EEE9E0);border-radius:12px">
+              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">{{f.name}}</span>
+              <span style="flex:none;font-size:10px;color:var(--sub,#8A7C6E)">{{f.size}}</span>
+              <button class="dk-s" onClick="{{f.rm}}" aria-label="{{t.cvRm}}" style="flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--sub,#6B5F54)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <div style="margin-top:22px;padding-top:22px;border-top:1px solid var(--line,#E8E3DA)">
+        <div style="font-size:10px;font-weight:700">{{t.cvTo}}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+          <sc-for list="{{cv.fmts}}" as="m" hint-placeholder-count="4">
+            <button class="dk-s" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="flex:1 1 120px;min-height:56px;padding:8px 12px;border:{{m.sw}} solid {{m.bd}};border-radius:14px;background:{{m.bg}};color:var(--ink,#1D1B18);text-align:center">
+              <div style="font-size:11px;font-weight:700">{{m.name}}</div>
+              <div style="margin-top:3px;font-size:9px;color:var(--sub,#6B5F54)">{{m.sub}}</div>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{cv.isPdf}}" hint-placeholder-val="{{false}}">
+          <div style="margin-top:8px;font-size:9px;color:var(--sub,#8A7C6E)">{{t.cvPdf}}</div>
+        </sc-if>
+      </div>
+
+      <button  aria-expanded="{{cv.more}}" onClick="{{cv.toggleMore}}" style="display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:10px;padding:0;border:0;background:transparent;color:var(--brand-t,#4B372D);font-size:10px;font-weight:700">
+        {{t.cvMore}}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{cv.moreIcon}}"/></svg>
+      </button>
+      <sc-if value="{{cv.more}}" hint-placeholder-val="{{false}}">
+        <div style="padding:4px 0 8px">
+          <sc-if value="{{cv.showQ}}" hint-placeholder-val="{{true}}">
+            <label for="pw-cq" style="display:block;font-size:10px;font-weight:600;color:var(--sub,#6B5F54)">{{t.cvQ}}: {{cv.q}}%</label>
+            <input id="pw-cq" type="range" min="40" max="100" step="1" value="{{cv.q}}" onChange="{{cv.setQ}}" style="width:100%;min-height:44px;accent-color:var(--brand-t,#4B372D)">
+          </sc-if>
+          <div style="margin-top:6px;font-size:10px;font-weight:600;color:var(--sub,#6B5F54)">{{t.cvMax}}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+            <sc-for list="{{cv.maxOpts}}" as="o" hint-placeholder-count="5">
+              <button class="dk-s" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height:44px;padding:0 14px;border:1px solid var(--brand-t,#4B372D);border-radius:999px;font-size:10px;font-weight:600;background:{{o.bg}};color:{{o.fg}}">{{o.text}}</button>
+            </sc-for>
+          </div>
+          <label for="pw-cbg" style="display:block;margin-top:14px;font-size:10px;font-weight:600;color:var(--sub,#6B5F54)">{{t.cvBg}}</label>
+          <input id="pw-cbg" type="color" value="{{cv.bg}}" onChange="{{cv.setBg}}" style="width:64px;min-height:44px;margin-top:6px;padding:4px;border:1px solid var(--line,#DAD5CB);border-radius:12px;background:var(--card,#FFFFFF)">
+        </div>
+      </sc-if>
+
+      <button class="mg-in" onClick="{{cv.go}}" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:10px;border:0;border-radius:14px;background:{{cv.goBg}};color:#FFFFFF;font-weight:700;font-size:12px;pointer-events:{{cv.goPe}}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
+        {{cv.goLabel}}
+      </button>
+      <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{cv.err}}</div>
+
+      <sc-if value="{{cv.done}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top:18px;padding:18px;border:1px solid var(--tint,#E8DCCD);border-radius:18px;background:var(--tint,#F6EEE3)">
+          <div style="font-size:11px;font-weight:700;color:var(--brand-t,#4B372D)">{{t.cvDone}}</div>
+          <sc-for list="{{cv.results}}" as="r" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;margin-top:8px;border:1px solid var(--line,#E4DED3);border-radius:12px;background:var(--card,#FFFFFF)">
+              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">{{r.name}}</span>
+              <span style="flex:none;font-size:10px;color:var(--sub,#8A7C6E)">{{r.size}} {{r.delta}}</span>
+              <button class="mg-in" onClick="{{r.dl}}" style="flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-weight:700;font-size:10px">{{t.cvDl}}</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{cv.many}}" hint-placeholder-val="{{false}}">
+            <button class="mg-in" onClick="{{cv.all}}" style="width:100%;min-height:48px;margin-top:12px;border:1px solid var(--brand-t,#4B372D);border-radius:14px;background:transparent;color:var(--brand-t,#4B372D);font-weight:700;font-size:11px">{{t.cvAll}}</button>
+          </sc-if>
+          <button class="mg-in" onClick="{{cv.clear}}" style="width:100%;min-height:44px;margin-top:8px;border:0;border-radius:14px;background:transparent;color:var(--sub,#6B5F54);font-weight:600;font-size:10px">{{t.cvMoreBtn}}</button>
+        </div>
+      </sc-if>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin-top:22px;font-size:10px;color:var(--sub,#6B5F54)">
+      <span>✳ {{t.cvF1}}</span><span>⚡ {{t.cvF2}}</span><span>▨ {{t.cvF3}}</span>
+    </div>
+  </div>
+  </sc-if>
+
+  <div style="margin-top:32px">
+    <a href="Main.dc.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:10px;font-weight:600">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m0 0l6-6m-6 6l6 6"/></svg>
+      {{t.backHome}}
+    </a>
+  </div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4B372D","options":["#4B372D","#5A6B47","#5A6B47","#2F4F3E"]},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    try { const v = window.localStorage.getItem('pw-lang'); if (v === 'zh' || v === 'en') this.setState({ lang: v }); } catch (e) {}
+    try {
+      const m = /[?&#]book=([A-Za-z0-9]+)/.exec((window.location.search || '') + '&' + (window.location.hash || ''));
+      if (m) this.openBook(m[1]);
+    } catch (e) {}
+  }
+  async openBook(code) {
+    try {
+      const db = await window.claude.use('db');
+      if (!db) throw new Error('na');
+      const snap = await db.doc('flipbooks/' + code).get();
+      if (!snap.exists) { this.setState({ tool: 'flip', openErr: 'nf' }); return; }
+      const d = snap.data();
+      const urls = (d.assets || []).map((id) => '/_blob/' + id);
+      const leaves = [];
+      for (let i = 0; i < urls.length; i += 2) leaves.push({ front: urls[i], back: urls[i + 1] || '' });
+      this._leaves = leaves; this._np = urls.length; this._ratio = d.ratio || 0.7; this._blobs = null;
+      const o = Object.assign({}, (this.state || {}).opts || {}, { 'flip:0': d.theme || 0, 'flip:1': d.curl || 0 });
+      this.setState({ tool: 'flip', phase: 2, fb: 0, last: -1, cnt: 0, opts: o, sharedView: true, openErr: '', shareCode: '', shareErr: '' });
+    } catch (e) {
+      this.setState({ tool: 'flip', openErr: 'open' });
+    }
+  }
+  renderVals() {
+    const s = Object.assign({ lang: 'en', tool: 'convert', cat: 'img', phase: 0, prog: 0, drag: false, opts: {}, mag: null, err: '', fb: 0, last: -1, cnt: 0, shareBusy: false, shareCode: '', shareErr: '', codeIn: '', sharedView: false, epi: 0, items: {}, esel: 0, cn: [], cfmt: 0, cmore: false, cq: 90, cmax: 0, cbg: '#FFFFFF', cbusy: false, cdone: false, cerr: '', cres: [], pf: null, pfmt: 0, pscale: 0, pq: 92, pbusy: false, pdone: false, perr: '', pres: [], kf: null, klv: 1, kbusy: false, kdone: false, kerr: '', kres: null }, this.state || {});
+    const accent = this.props.accent ?? '#4B372D';
+    const zh = s.lang === 'zh';
+    const L = (pair) => (zh ? pair[1] : pair[0]);
+
+    const TOOLS = [
+      {
+        id: 'jpg', icon: 'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM3 16l5-5 4 4 3-3 6 6M8.5 9h.01',
+        n: ['JPG to PDF', 'JPG 转 PDF'],
+        d: ['Drop in as many photos as you like, drag them into order, and combine them into one polished PDF.', '拖入多少张照片都行,拖动排好顺序,合成一份精美的 PDF。'],
+        drop: ['Drop your JPGs here', '把 JPG 拖到这里'],
+        hint: ['Add as many as you like. We combine them into one PDF.', '数量不限,我们会把它们合成一份 PDF。'],
+        busy: ["Combining your images into one PDF", "正在把你的图片合成一份 PDF"],
+        done: ['Your PDF is ready', 'PDF 已就绪'], dl: ['Download PDF', '下载 PDF'],
+        groups: [
+          [['Page size', '页面尺寸'], [['A4', 'A4'], ['Letter', 'Letter'], ['Fit to image', '适应图片']]],
+          [['Orientation', '方向'], [['Portrait', '纵向'], ['Landscape', '横向'], ['Auto', '自动']]],
+          [['Quality', '画质'], [['Original', '原始'], ['High', '高'], ['Balanced', '均衡']]]
+        ]
+      },
+      {
+        id: 'pdf', icon: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5',
+        n: ['PDF to JPG', 'PDF 转 JPG'],
+        d: ['Turn every page of a PDF into a crisp, high-resolution image. Download one page or the whole set.', '把 PDF 的每一页变成清晰的高分辨率图片。可只下载某一页,也可全部下载。'],
+        drop: ['Drop your PDF here', '把 PDF 拖到这里'],
+        hint: ['Every page becomes a high-res image.', '每一页都会变成高清图片。'],
+        busy: ['Splitting a sample PDF into 3 images', '正在把示例 PDF 拆成 3 张图片'],
+        done: ['Your images are ready', '图片已就绪'], dl: ['Download images', '下载图片'],
+        groups: [
+          [['Format', '格式'], [['JPG', 'JPG'], ['PNG', 'PNG']]],
+          [['Resolution', '分辨率'], [['150 DPI', '150 DPI'], ['300 DPI', '300 DPI'], ['600 DPI', '600 DPI']]],
+          [['Pages', '页面'], [['All pages', '全部页面'], ['Current page', '当前页'], ['Range', '指定范围']]]
+        ]
+      },
+      {
+        id: 'merge', icon: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+        n: ['Merge PDF', '合并 PDF'],
+        d: ['Stack several PDFs into one clean file. Drag to reorder before you merge.', '把多个 PDF 叠成一个干净的文件。合并前可拖动排序。'],
+        drop: ['Drop your PDFs here', '把 PDF 拖到这里'],
+        hint: ['Add two or more files to merge.', '添加两个或更多文件即可合并。'],
+        busy: ['Merging 3 sample PDFs into one', '正在把 3 份示例 PDF 合并为一'],
+        done: ['Your merged PDF is ready', '合并后的 PDF 已就绪'], dl: ['Download PDF', '下载 PDF'],
+        groups: [
+          [['Order', '顺序'], [['As added', '按添加顺序'], ['A to Z', 'A 到 Z'], ['Newest first', '最新在前']]],
+          [['Bookmarks', '书签'], [['Keep', '保留'], ['Remove', '移除']]],
+          [['Page numbers', '页码'], [['None', '无'], ['Bottom centre', '底部居中']]]
+        ]
+      },
+      {
+        id: 'compress', icon: 'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',
+        n: ['Compress files', '压缩文件'],
+        d: ['Shrink a PDF by up to 90% without visible loss. Choose your balance of size and sharpness.', '体积最多缩小 90%,肉眼几乎看不出差别。自己选择大小与清晰度的平衡。'],
+        drop: ['Drop your PDF here', '把 PDF 拖到这里'],
+        hint: ['We will show you the saving before you download.', '下载前先看到能节省多少。'],
+        busy: ['Compressing a sample PDF', '正在压缩示例 PDF'],
+        done: ['Your PDF is smaller', 'PDF 已变小'], dl: ['Download PDF', '下载 PDF'],
+        groups: [
+          [['Level', '压缩程度'], [['Light', '轻度'], ['Balanced', '均衡'], ['Strong', '强力']]],
+          [['Images', '图片'], [['Keep colour', '保留色彩'], ['Grayscale', '灰度']]],
+          [['Metadata', '元数据'], [['Keep', '保留'], ['Remove', '移除']]]
+        ]
+      },
+      {
+        id: 'flip', icon: 'M12 6c-1.5-1.3-3.5-2-6-2H3v14h3c2.5 0 4.5.7 6 2m0-14c1.5-1.3 3.5-2 6-2h3v14h-3c-2.5 0-4.5.7-6 2m0-14v14',
+        n: ['Flipbook PDF', '翻页 PDF'],
+        d: ['Turn a PDF or page images into a book you can flip through, with a realistic page-turn effect.', '把 PDF 或页面图片变成可以翻阅的翻页书,带真实的翻页效果。'],
+        drop: ['Drop your PDF or page images here', '把 PDF 或页面图片拖到这里'],
+        hint: ['PDF (scanned / picture-based) or JPG/PNG, up to 40 pages.', 'PDF(扫描件/图片型)或 JPG、PNG,最多 40 页。'],
+        busy: ['Building your flipbook', '正在制作你的翻页书'],
+        done: ['Your flipbook is ready', '翻页书已就绪'], dl: ['Open flipbook', '打开翻页书'],
+        groups: [
+          [['Theme', '主题'], [['Cream', '米白'], ['Dark', '深色'], ['Walnut', '胡桃木']]],
+          [['Page curl', '翻页效果'], [['Soft', '柔和'], ['Realistic', '拟真'], ['Off', '关闭']]],
+          [['Sound', '声音'], [['On', '开'], ['Off', '关']]]
+        ]
+      },
+      {
+        id: 'edit', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',
+        n: ['Edit PDF', '编辑 PDF'],
+        d: ['Add text to your pages and choose the font, size and colour. Drag it into place, then save as a PDF.', '在页面上添加文字,自由选择字体、大小和颜色。拖动到合适位置,然后保存为 PDF。'],
+        drop: ['Drop your page images here', '把页面图片拖到这里'],
+        hint: ['One image per page (JPG or PNG), up to 20 pages. Or start from a blank page.', '一张图一页(JPG 或 PNG),最多 20 页。也可以从空白页开始。'],
+        busy: ['Opening your pages in the editor', '正在编辑器中打开你的页面'],
+        done: ['Your edited PDF is ready', '编辑后的 PDF 已就绪'], dl: ['Download PDF', '下载 PDF'],
+        groups: []
+      },
+      {
+        id: 'convert', icon: 'M4 12a8 8 0 0113.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 01-13.7 5.6L4 16M4 20v-4h4',
+        n: ['Image Converter', '图片转换'],
+        d: ['Convert images between JPG, PNG, WebP and PDF.', '在 JPG、PNG、WebP 和 PDF 之间转换图片。'],
+        drop: ['', ''], hint: ['', ''], busy: ['', ''], done: ['', ''], dl: ['', ''], groups: []
+      }
+    ];
+    const mk = (id, n, d) => ({ id, icon: '', n, d, drop: ['', ''], hint: ['', ''], busy: ['', ''], done: ['', ''], dl: ['', ''], groups: [] });
+    TOOLS.push(
+      mk('word', ['Word to PDF', 'Word 转 PDF'], ['Turn Word documents into PDF files.', '把 Word 文档转成 PDF 文件。']),
+      mk('ppt', ['PowerPoint to PDF', 'PowerPoint 转 PDF'], ['Turn slide decks into PDF files.', '把演示文稿转成 PDF 文件。']),
+      mk('xls', ['Excel to PDF', 'Excel 转 PDF'], ['Turn spreadsheets into PDF files.', '把电子表格转成 PDF 文件。']),
+      mk('html', ['HTML to PDF', 'HTML 转 PDF'], ['Turn web pages into PDF files.', '把网页转成 PDF 文件。']),
+      mk('pdfword', ['PDF to Word', 'PDF 转 Word'], ['Turn a PDF into an editable Word document.', '把 PDF 转成可编辑的 Word 文档。']),
+      mk('pdfppt', ['PDF to PowerPoint', 'PDF 转 PowerPoint'], ['Turn a PDF into editable slides.', '把 PDF 转成可编辑的幻灯片。']),
+      mk('pdfxls', ['PDF to Excel', 'PDF 转 Excel'], ['Pull tables out of a PDF into a spreadsheet.', '把 PDF 里的表格提取成电子表格。']),
+      mk('pdfa', ['PDF to PDF/A', 'PDF 转 PDF/A'], ['Convert a PDF to the PDF/A archive format.', '把 PDF 转成 PDF/A 归档格式。'])
+    );
+    const SOON = { word: 1, ppt: 1, xls: 1, html: 1, pdfword: 1, pdfppt: 1, pdfxls: 1, pdfa: 1 };
+    const WHY_PDF = ['This tool needs a PDF-reading component that is not connected yet.', '这个功能需要 PDF 处理组件,目前还没有接入。'];
+    const WHY_SRV = ['This conversion needs a server to run and is not available yet.', '这个转换需要在服务器上进行,目前暂未开放。'];
+    const BD = {
+      convert: ['IMG', '#FBEBB5', '#7A5A12'], word: ['W', '#DDE6FA', '#2F4F8F'], ppt: ['P', '#FBDDD5', '#A4472F'], xls: ['X', '#DCEBDD', '#2F6B3A'], html: ['HTML', '#FBEBB5', '#7A5A12'],
+      pdf: ['PDF', '#FBEBB5', '#7A5A12'], pdfword: ['W', '#DDE6FA', '#2F4F8F'], pdfppt: ['P', '#FBDDD5', '#A4472F'], pdfxls: ['X', '#DCEBDD', '#2F6B3A'], pdfa: ['A', '#DCE4EF', '#3F5476'],
+      merge: ['M', '#F3E8DD', '#4B372D'], compress: ['C', '#F3E8DD', '#4B372D'], flip: ['F', '#E8EEE2', '#4B5A3A'], edit: ['E', '#E8EEE2', '#4B5A3A']
+    };
+    const MENU = [
+      { t: ['Convert to PDF', '转成 PDF'], items: [['convert', ['Image Converter (JPG · PNG · WebP · PDF)', '图片转换(JPG · PNG · WebP · PDF)']], ['word', ['Word to PDF', 'Word 转 PDF']], ['ppt', ['PowerPoint to PDF', 'PowerPoint 转 PDF']], ['xls', ['Excel to PDF', 'Excel 转 PDF']], ['html', ['HTML to PDF', 'HTML 转 PDF']]] },
+      { t: ['Convert from PDF', '从 PDF 转换'], items: [['pdf', ['PDF to JPG', 'PDF 转 JPG']], ['pdfword', ['PDF to Word', 'PDF 转 Word']], ['pdfppt', ['PDF to PowerPoint', 'PDF 转 PowerPoint']], ['pdfxls', ['PDF to Excel', 'PDF 转 Excel']], ['pdfa', ['PDF to PDF/A', 'PDF 转 PDF/A']]] },
+      { t: ['Organise and edit', '整理与编辑'], items: [['merge', ['Merge PDF', '合并 PDF']], ['compress', ['Compress files', '压缩文件']], ['flip', ['Flipbook', '翻页书']], ['edit', ['Edit PDF', '编辑 PDF']]] }
+    ];
+
+    const UI = {
+      en: {
+        brand: 'Pixelway', home: 'Home', guest: 'Guest', eyebrow: 'Workspace', title: 'Choose a tool, then drop your files.', tools: 'Tools',
+        chooseFiles: 'Choose Files', dragHint: 'or drag & drop here · up to 100MB',
+        working: 'Working…', localNote: 'Processing in your browser. Nothing is uploaded.',
+        doneMeta: 'Done in 1.8 s · processed in your browser', again: 'Do another',
+        dockHint: 'Hover to enlarge', options: 'Options', privacyH: 'Private by design', privacyP: 'Your files stay on your device and are never uploaded.',
+        backHome: 'Back to home', demo: 'Preview only — this tool is not connected yet. JPG to PDF works for real.', errNone: 'Please choose at least one image.', errFail: 'Could not process these files. Try JPG or PNG images.', metaReal: (n, kb) => n + (n === 1 ? ' page' : ' pages') + ' · ' + kb + ' KB · made in your browser', saveFail: 'Download was not saved.', share: 'Create share link', edOpen: 'Open your PDF', edOpenSub: 'Choose a PDF to edit. Scanned or picture-based PDFs open as pages; text-only PDFs can’t be read yet (images also work). You can also start from a blank page.', errNonePdf: 'Please choose a PDF file.', errPdfNoImg: 'No pages could be read from this PDF. Text-only PDFs aren’t supported yet — try a scanned PDF or images.', edChoose: 'Choose PDF', edEmpty: 'Your pages will appear here after you choose images. Then add text and drag it into place.', edPanel: 'TEXT EDITOR', edHelp: 'Add a text box, then drag it on the page. Use a cover colour to hide the original text underneath.', selTitle: 'Select a text box', editTitle: 'Edit this text', sizePt: 'Size (pt)', colorT: 'Text colour', coverL: 'Cover colour', noCover: 'None', coverHelp: 'Paints a box behind the text so it can cover what is on the page.', noFile: 'No pages yet', nPages: (n) => n + (n === 1 ? ' page loaded' : ' pages loaded'), exportPdf: 'Export edited PDF', cvTitle: 'Convert files', cvLocal: 'Files are processed locally', cvDrop: 'Drop images or PDFs here', cvHint: 'JPG, PNG, WebP, PDF supported · picture-based PDFs only · add as many as you like', cvChoose: 'Choose images', cvTo: 'Convert to', cvMore: 'More settings', cvQ: 'Quality', cvMax: 'Longest side', cvBg: 'Background (for JPG and PDF)', cvOrig: 'Original', cvStart: 'Add images to start', cvGo: (n) => 'Convert ' + n + (n === 1 ? ' image' : ' images'), cvBusy: 'Converting…', cvDone: 'Done', cvAll: 'Download all (ZIP)', cvMoreBtn: 'Convert more', cvDl: 'Download', cvRm: 'Remove', cvClear: 'Clear all', cvFail: 'Some files could not be converted. Try JPG or PNG images.', cvWebp: 'This browser cannot create WebP files. Choose another format.', cvFiles: (n) => n + (n === 1 ? ' file' : ' files'), cvF1: 'No sign-up', cvF2: 'Batch processing', cvF3: 'Converted in your browser', cvPdf: 'All images are combined into one PDF.', kzEyebrow: 'PDF COMPRESS', kzTitle: 'Compress files', kzChoose: 'Choose PDF or image', kzDesc: 'Make pictures and picture-based PDFs smaller without changing how they look.', kzLv: ['Light', 'Recommended', 'Strong'], kzLvSub: ['Almost no quality loss', 'Balanced size and quality', 'Smallest file'], kzLevel: 'Compression level', kzGo: 'Compress', kzNote: 'Pictures keep their original format, size and colours (PNG stays PNG). PDFs work when they are picture-based, such as scans or PDFs made from photos; text-based PDFs are not supported yet.', kzNoImg: 'This file could not be compressed. If it is a PDF, it may be text-based or a design file, which is not supported yet.', kzDone: 'Compression finished', kzBefore: 'Before', kzAfter: 'After', kzSaved: (p) => (p > 0 ? 'Saved ' + p + '%' : 'No smaller than the original'), kzSame: 'This file is already small. Try a stronger level.', kzDl: 'Download compressed file', pfEyebrow: 'PDF IMAGE EXPORT', pfTitle: 'Export PDF pages as photos', pfDesc: 'Pulls the pictures out of a PDF and saves each one as a JPG or PNG.', pfLocal: 'Processed locally', pfChoose: 'Choose PDF file', pfNone: 'No file chosen', pfFmt: 'Format', pfRes: 'Size', pfQ: 'Quality', pfGo: 'Convert pages', pfGoNone: 'Choose a PDF to start', pfOrig: 'Original', pfNote: 'Works with picture-based PDFs such as scans and PDFs made from photos. Text-based PDFs need a PDF-reading component that is not connected yet.', pfNoImg: 'No exportable pictures were found. This PDF is probably text-based, which is not supported yet.', pfNotPdf: 'Please choose a PDF file.', pfCount: (n) => 'Found ' + n + (n === 1 ? ' picture' : ' pictures'), pfTag: 'Scanned PDFs', soonTag: 'Coming soon', soonGo: 'Open Image Converter', menuNote: 'Image Converter turns JPG, PNG and WebP into each other, or into one PDF. Word, PowerPoint, Excel, HTML and PDF/A conversions, plus merge, are not available yet. PDF compression and PDF to JPG currently work for picture-based PDFs such as scans. PDF to JPG currently works for picture-based PDFs such as scans.', addText: 'Add text', delText: 'Delete text', blank: 'Start with a blank page', orBlank: 'No file?', textL: 'Text', fontL: 'Font', sizeL: 'Size', colorL: 'Colour', boldL: 'Bold', italicL: 'Italic', selHint: 'Add a text box, then drag it on the page to place it.', pageW: (a, b) => 'Page ' + a + ' of ' + b, newText: 'Your text', saveNote: 'The saved PDF is flattened: text becomes part of the page image.', prevP: 'Previous page', nextP: 'Next page', sharing: 'Saving…', linkLabel: 'Share this link', codeLabel: 'Share code:', shareNote: 'Only people who can open this page can view the flipbook. Share the page with them first. If the link opens the home page, go to Flipbook PDF and paste the code.', haveCode: 'Have a share code?', codePh: 'Paste code', open: 'Open', eNf: 'No flipbook found for that code.', eShare: 'Could not create the share link. Only editors of this page can share.', eOpen: 'Could not open that flipbook.'
+      },
+      zh: {
+        brand: '像素间', home: '首页', guest: '访客', eyebrow: '工作台', title: '选择工具,然后拖入文件。', tools: '工具',
+        chooseFiles: '选择文件', dragHint: '或拖放到此处 · 最大 100MB',
+        working: '处理中…', localNote: '在浏览器内处理,不会上传任何文件。',
+        doneMeta: '用时 1.8 秒 · 在浏览器内处理', again: '再来一次',
+        dockHint: '悬停放大', options: '选项', privacyH: '隐私优先', privacyP: '文件留在你的设备上,不会被上传。',
+        backHome: '返回首页', demo: '仅为演示 — 该工具尚未接通。目前 JPG 转 PDF 可真实使用。', errNone: '请至少选择一张图片。', errFail: '这些文件无法处理,请使用 JPG 或 PNG 图片。', metaReal: (n, kb) => n + ' 页 · ' + kb + ' KB · 在浏览器内生成', saveFail: '文件未保存。', share: '生成分享链接', edOpen: '打开你的 PDF', edOpenSub: '选择要编辑的 PDF。扫描件或图片型 PDF 可以按页打开;纯文字 PDF 暂时无法读取(也可以直接用图片)。也可以从空白页开始。', errNonePdf: '请选择一个 PDF 文件。', errPdfNoImg: '无法从这个 PDF 读取页面。暂不支持纯文字 PDF,请改用扫描件 PDF 或图片。', edChoose: '选择 PDF', edEmpty: '选择图片后,页面会显示在这里。然后添加文字,拖动到合适位置。', edPanel: '文字编辑', edHelp: '先添加文字框,再在页面上拖动。用「覆盖底色」可以盖住下面的原有文字。', selTitle: '选择一段文字', editTitle: '编辑这段文字', sizePt: '文字大小(pt)', colorT: '文字颜色', coverL: '覆盖底色', noCover: '无', coverHelp: '在文字后面铺一块底色,可以盖住页面上原来的内容。', noFile: '尚未选择页面', nPages: (n) => '已载入 ' + n + ' 页', exportPdf: '导出修改后的 PDF', cvTitle: '文件转换', cvLocal: '文件在本地处理', cvDrop: '把图片或 PDF 拖到这里', cvHint: '支持 JPG、PNG、WebP、PDF(PDF 仅限图片型)· 可一次添加多张', cvChoose: '选择图片', cvTo: '转换为', cvMore: '更多设置', cvQ: '画质', cvMax: '最长边', cvBg: '背景色(用于 JPG 和 PDF)', cvOrig: '原始大小', cvStart: '添加图片以开始', cvGo: (n) => '转换 ' + n + ' 张图片', cvBusy: '转换中…', cvDone: '转换完成', cvAll: '全部下载(ZIP)', cvMoreBtn: '再转换一批', cvDl: '下载', cvRm: '移除', cvClear: '清空', cvFail: '部分文件无法转换,请使用 JPG 或 PNG 图片。', cvWebp: '这个浏览器无法生成 WebP 文件,请选择其他格式。', cvFiles: (n) => n + ' 个文件', cvF1: '无需注册', cvF2: '批量处理', cvF3: '浏览器本地转换', cvPdf: '所有图片会合并成一份 PDF。', kzEyebrow: 'PDF COMPRESS', kzTitle: '压缩文件', kzChoose: '选择 PDF 或图片', kzDesc: '在不改变外观的前提下,让图片和以图片为主的 PDF 变小。', kzLv: ['轻度', '推荐', '强力'], kzLvSub: ['画质几乎不变', '体积与画质平衡', '体积最小'], kzLevel: '压缩程度', kzGo: '开始压缩', kzNote: '图片会保持原来的格式、尺寸和颜色(PNG 仍是 PNG)。PDF 仅适用于以图片为主的文件,例如扫描件或由照片生成的 PDF,以文字为主的 PDF 暂时还不支持。', kzNoImg: '这个文件无法压缩。如果是 PDF,它可能以文字为主或是设计稿,暂时还不支持。', kzDone: '压缩完成', kzBefore: '压缩前', kzAfter: '压缩后', kzSaved: (p) => (p > 0 ? '节省 ' + p + '%' : '没有比原文件更小'), kzSame: '这个文件已经很小了,可以试试更强的压缩程度。', kzDl: '下载压缩后的文件', pfEyebrow: 'PDF IMAGE EXPORT', pfTitle: '将 PDF 页面转换为照片', pfDesc: '把 PDF 里的图片取出来,每张单独保存为 JPG 或 PNG。', pfLocal: '本机处理', pfChoose: '选择 PDF 文件', pfNone: '尚未选择文件', pfFmt: '格式', pfRes: '清晰度', pfQ: '画质', pfGo: '转换页面', pfGoNone: '先选择一个 PDF', pfOrig: '原始', pfNote: '适用于以图片为主的 PDF,例如扫描件或由照片生成的 PDF。以文字为主的 PDF 需要 PDF 处理组件,目前还没有接入。', pfNoImg: '没有找到可导出的图片。这个 PDF 可能以文字为主,暂时还不支持。', pfNotPdf: '请选择 PDF 文件。', pfCount: (n) => '找到 ' + n + ' 张图片', pfTag: '图片型 PDF', soonTag: '暂未开放', soonGo: '打开图片转换', menuNote: '「图片转换」可以在 JPG、PNG、WebP 之间转换,也可以把多张图片合成一份 PDF。Word、PowerPoint、Excel、HTML 与 PDF/A 转换,以及合并,暂未开放。PDF 转 JPG 与压缩 PDF 目前适用于扫描件这类以图片为主的 PDF。', addText: '添加文字', delText: '删除文字', blank: '从空白页开始', orBlank: '没有文件?', textL: '文字内容', fontL: '字体', sizeL: '大小', colorL: '颜色', boldL: '粗体', italicL: '斜体', selHint: '先添加文字框,再在页面上拖动它来摆放位置。', pageW: (a, b) => '第 ' + a + ' 页 / 共 ' + b + ' 页', newText: '在这里输入文字', saveNote: '保存的 PDF 是扁平化的:文字会成为页面图片的一部分。', prevP: '上一页', nextP: '下一页', sharing: '保存中…', linkLabel: '分享这个链接', codeLabel: '分享码:', shareNote: '只有能打开这个页面的人才能查看翻页书,请先把页面分享给对方。如果链接打开的是首页,请进入翻页 PDF,粘贴分享码即可。', haveCode: '有分享码?', codePh: '粘贴分享码', open: '打开', eNf: '找不到这个分享码对应的翻页书。', eShare: '无法生成分享链接。只有页面的编辑者可以分享。', eOpen: '无法打开这本翻页书。'
+      }
+    };
+    const t = zh ? UI.zh : UI.en;
+
+    const resetTimers = () => { clearTimeout(this._t1); clearTimeout(this._t2); };
+    const isFlip = s.tool === 'flip';
+    const isEdit = s.tool === 'edit';
+    const isConv = s.tool === 'convert';
+    const isReal = s.tool === 'jpg' || isFlip || isEdit || isConv;
+    const startDemo = () => {
+      if (((this.state || {}).phase || 0) > 0) return;
+      this.setState({ phase: 1, prog: 0, drag: false, err: '' });
+      resetTimers();
+      this._t1 = setTimeout(() => this.setState({ prog: 100 }), 60);
+      this._t2 = setTimeout(() => this.setState({ phase: 2 }), 2100);
+    };
+    const loadImg = (file) => new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+      im.src = url;
+    });
+    const toJpeg = async (file, q) => {
+      const im = await loadImg(file);
+      const w = im.naturalWidth, h = im.naturalHeight;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+      return { w, h, bytes: new Uint8Array(await blob.arrayBuffer()) };
+    };
+    const buildPdf = (imgs, size, orient) => {
+      const enc = new TextEncoder();
+      const parts = []; const offs = []; let len = 0;
+      const push = (u) => { parts.push(u); len += u.length; };
+      const str = (x) => push(enc.encode(x));
+      str('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      const n = imgs.length;
+      const obj = (id, fn) => { offs[id] = len; str(id + ' 0 obj\n'); fn(); str('endobj\n'); };
+      obj(1, () => str('<< /Type /Catalog /Pages 2 0 R >>\n'));
+      obj(2, () => str('<< /Type /Pages /Count ' + n + ' /Kids [' + imgs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>\n'));
+      imgs.forEach((im, i) => {
+        const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2;
+        let pw, ph;
+        if (size === 2) { pw = im.w * 0.75; ph = im.h * 0.75; }
+        else {
+          const base = size === 0 ? [595.28, 841.89] : [612, 792];
+          const land = orient === 1 || (orient === 2 && im.w > im.h);
+          pw = land ? base[1] : base[0]; ph = land ? base[0] : base[1];
+        }
+        const m = size === 2 ? 0 : 24;
+        const sc = Math.min((pw - 2 * m) / im.w, (ph - 2 * m) / im.h);
+        const dw = im.w * sc, dh = im.h * sc, dx = (pw - dw) / 2, dy = (ph - dh) / 2;
+        const f = (v) => v.toFixed(2);
+        obj(pid, () => str('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(pw) + ' ' + f(ph) + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>\n'));
+        const cs = 'q ' + f(dw) + ' 0 0 ' + f(dh) + ' ' + f(dx) + ' ' + f(dy) + ' cm /Im0 Do Q';
+        obj(cid, () => { str('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\n'); });
+        obj(iid, () => {
+          str('<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n');
+          push(im.bytes); str('\nendstream\n');
+        });
+      });
+      const total = 3 + n * 3;
+      const xref = len;
+      let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+      for (let i = 1; i < total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+      str(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+      const out = new Uint8Array(len); let p = 0;
+      parts.forEach((u) => { out.set(u, p); p += u.length; });
+      return out;
+    };
+    const small = async (file, max) => {
+      const im = await loadImg(file);
+      const k = Math.min(1, (max || 1000) / Math.max(im.naturalWidth, im.naturalHeight));
+      const w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
+      return { url: c.toDataURL('image/jpeg', 0.85), w, h, blob };
+    };
+    const buildBook = async (files) => {
+      const pages = [];
+      for (const f of files.slice(0, 40)) pages.push(await small(f));
+      const leaves = [];
+      for (let i = 0; i < pages.length; i += 2) leaves.push({ front: pages[i].url, back: pages[i + 1] ? pages[i + 1].url : '' });
+      this._leaves = leaves; this._np = pages.length; this._blobs = pages.map((x) => x.blob);
+      this._ratio = pages[0].w / pages[0].h;
+    };
+    const blankPage = () => {
+      const w = 1240, h = 1754;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+      this._epages = [{ url: c.toDataURL('image/jpeg', 0.9), w, h }];
+      this.setState({ phase: 2, epi: 0, items: {}, esel: 0, err: '' });
+    };
+    const getItems = (st) => ((st.items || {})[st.epi || 0] || []);
+    const putItems = (arr) => { const st = this.state || {}; const m = Object.assign({}, st.items || {}); m[st.epi || 0] = arr; this.setState({ items: m }); };
+    const addText = () => {
+      const st = this.state || {}; const arr = getItems(st);
+      const id = Date.now() % 1000000 + arr.length;
+      putItems(arr.concat([{ id, t: t.newText, x: 12 + (arr.length % 5) * 4, y: 12 + (arr.length % 5) * 6, size: 22, font: 0, color: '#1D1B18', b: false, i: false, cover: '' }]));
+      this.setState({ esel: id });
+    };
+    const patchSel = (patch) => { const st = this.state || {}; putItems(getItems(st).map((x) => (x.id === st.esel ? Object.assign({}, x, patch) : x))); };
+    const delSel = () => { const st = this.state || {}; putItems(getItems(st).filter((x) => x.id !== st.esel)); this.setState({ esel: 0 }); };
+    const EFONTS = [
+      { n: ['Sans', '黑体'], css: "'Inter','Noto Sans SC',sans-serif" },
+      { n: ['Serif', '宋体'], css: "'Playfair Display','Noto Serif SC',serif" },
+      { n: ['Rounded', '圆润'], css: "'Plus Jakarta Sans','Noto Sans SC',sans-serif" },
+      { n: ['Mono', '等宽'], css: "'JetBrains Mono','Noto Sans SC',monospace" },
+      { n: ['Hand', '手写'], css: "'Caveat','Noto Sans SC',cursive" }
+    ];
+    const fontStr = (x, px) => (x.i ? 'italic ' : '') + (x.b ? '700 ' : '400 ') + px + 'px ' + EFONTS[x.font].css;
+    const exportEdit = async () => {
+      const st = this.state || {};
+      const pgs = this._epages || [];
+      this.setState({ err: '', busyExp: true });
+      try {
+        const out = [];
+        for (let pi = 0; pi < pgs.length; pi++) {
+          const pg = pgs[pi];
+          const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = pg.url; });
+          const c = document.createElement('canvas'); c.width = pg.w; c.height = pg.h;
+          const g = c.getContext('2d'); g.drawImage(im, 0, 0, pg.w, pg.h);
+          const sc = pg.w / 800;
+          for (const x of ((st.items || {})[pi] || [])) {
+            const px = x.size * sc, lh = px * 1.25;
+            try { await document.fonts.load(fontStr(x, px), x.t); } catch (e) {}
+            g.font = fontStr(x, px);
+            if (x.cover) {
+              const ls = String(x.t).split('\n'); const pad = 0.15 * px;
+              const wmax = Math.max.apply(null, ls.map((q) => g.measureText(q).width));
+              g.fillStyle = x.cover; g.fillRect((x.x / 100) * pg.w - pad, (x.y / 100) * pg.h - pad, wmax + 2 * pad, ls.length * lh + 2 * pad);
+            }
+            g.fillStyle = x.color; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+            const m = g.measureText('Mg');
+            const A = m.fontBoundingBoxAscent || px * 0.9, D = m.fontBoundingBoxDescent || px * 0.25;
+            const lines = String(x.t).split('\n');
+            lines.forEach((ln, li) => { g.fillText(ln, (x.x / 100) * pg.w, (x.y / 100) * pg.h + li * lh + (lh - (A + D)) / 2 + A); });
+          }
+          const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+          out.push({ w: pg.w, h: pg.h, bytes: new Uint8Array(await blob.arrayBuffer()) });
+        }
+        this._epdf = buildPdf(out, 2, 0);
+        const dl = await window.claude.use('downloads');
+        if (!dl) throw new Error('na');
+        await dl.save({ filename: 'pixelway-edited.pdf', data: this._epdf.slice(0) });
+        this.setState({ busyExp: false });
+      } catch (e) {
+        this.setState({ busyExp: false, err: e && e.code === 'declined' ? '' : t.saveFail });
+      }
+    };
+    const CRC = (() => { const t2 = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t2[n] = c >>> 0; } return t2; })();
+    const crc32 = (u) => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const zipStore = (entries) => {
+      const enc = new TextEncoder(); const parts = []; const cd = []; let off = 0;
+      entries.forEach((e) => {
+        const nm = enc.encode(e.name); const crc = crc32(e.bytes); const sz = e.bytes.length;
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 33, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+        parts.push(new Uint8Array(lh.buffer), nm, e.bytes);
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 33, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+        cd.push(new Uint8Array(ch.buffer), nm);
+        off += 30 + nm.length + sz;
+      });
+      let cds = 0; cd.forEach((u) => { cds += u.length; });
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, cds, true); end.setUint32(16, off, true);
+      return new Blob(parts.concat(cd, [new Uint8Array(end.buffer)]), { type: 'application/zip' });
+    };
+    const CFM = [{ ext: 'jpg', mime: 'image/jpeg' }, { ext: 'png', mime: 'image/png' }, { ext: 'webp', mime: 'image/webp' }, { ext: 'pdf', mime: 'image/jpeg' }];
+    const CMAX = [0, 2560, 1920, 1280, 800];
+    const syncC = () => this.setState({ cn: (this._cfiles || []).map((f, i) => ({ i, name: f.name, size: f.size })), cdone: false, cerr: '' });
+    const addConvFiles = (list) => {
+      const fs = Array.from(list || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|pdf)$/i.test(f.name) || /pdf$/i.test(f.type));
+      if (!fs.length) { this.setState({ cerr: t.errNone }); return; }
+      this._cfiles = (this._cfiles || []).concat(fs).slice(0, 50);
+      syncC();
+    };
+    const fmtKB = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+    const runConv = async () => {
+      const st = this.state || {}; const files = this._cfiles || [];
+      if (!files.length || st.cbusy) return;
+      const fm = CFM[st.cfmt || 0]; const q = (st.cq || 90) / 100; const mx = CMAX[st.cmax || 0];
+      this.setState({ cbusy: true, cdone: false, cerr: '' });
+      try {
+        const outs = []; const jp = []; let pdfBad = false;
+        const items = [];
+        for (const f of files) {
+          if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+            const pj = extractJpegs(new Uint8Array(await f.arrayBuffer()));
+            if (!pj.length) { pdfBad = true; continue; }
+            const pb = f.name.replace(/\.[^.]+$/, '') || 'pdf';
+            pj.forEach((raw, i) => items.push({ name: pb + '-p' + (i + 1) + '.jpg', size: f.size / pj.length, blob: new Blob([raw], { type: 'image/jpeg' }) }));
+          } else items.push({ name: f.name, size: f.size, blob: f });
+        }
+        if (!items.length) throw { pdfNo: true };
+        for (const f of items) {
+          const im = await loadImg(f.blob);
+          let w = im.naturalWidth, h = im.naturalHeight;
+          if (mx && Math.max(w, h) > mx) { const k = mx / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+          if (w * h > 64e6) { const k2 = Math.sqrt(64e6 / (w * h)); w = Math.max(1, Math.floor(w * k2)); h = Math.max(1, Math.floor(h * k2)); }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d');
+          if (fm.ext === 'jpg' || fm.ext === 'pdf') { g.fillStyle = st.cbg || '#FFFFFF'; g.fillRect(0, 0, w, h); }
+          g.drawImage(im, 0, 0, w, h);
+          const blob = await new Promise((r) => c.toBlob(r, fm.mime, q));
+          if (fm.ext === 'webp' && (!blob || blob.type !== 'image/webp')) throw { webp: true };
+          if (!blob) throw new Error('blob');
+          const base = f.name.replace(/\.[^.]+$/, '') || 'image';
+          if (fm.ext === 'pdf') jp.push({ w, h, bytes: new Uint8Array(await blob.arrayBuffer()) });
+          else outs.push({ name: base + '.' + fm.ext, blob, src: f.size });
+        }
+        if (fm.ext === 'pdf') {
+          const pdf = buildPdf(jp, 2, 0);
+          outs.push({ name: 'pixelway-images.pdf', blob: new Blob([pdf], { type: 'application/pdf' }), src: files.reduce((a, f) => a + f.size, 0) });
+        }
+        const seen = {};
+        outs.forEach((o) => { const k = o.name.toLowerCase(); if (seen[k]) { const n = seen[k]++; o.name = o.name.replace(/(\.[^.]+)$/, '-' + n + '$1'); } else seen[k] = 1; });
+        this._cres = outs;
+        this.setState({ cbusy: false, cdone: true, cres: outs.map((o) => ({ name: o.name, size: o.blob.size, src: o.src })) });
+      } catch (e) {
+        this.setState({ cbusy: false, cerr: e && e.webp ? 'webp' : e && e.pdfNo ? 'pdf' : 'fail' });
+      }
+    };
+    const saveBlob = async (name, blob) => {
+      try {
+        const dl = await window.claude.use('downloads');
+        if (!dl) throw new Error('na');
+        await dl.save({ filename: name, data: blob });
+      } catch (e) { if (!e || e.code !== 'declined') this.setState({ cerr: 'save' }); }
+    };
+    const saveAll = async () => {
+      const outs = this._cres || [];
+      const ents = [];
+      for (const o of outs) ents.push({ name: o.name, bytes: new Uint8Array(await o.blob.arrayBuffer()) });
+      saveBlob('pixelway-images.zip', zipStore(ents));
+    };
+    const PSC = [1, 0.75, 0.5];
+    const extractJpegsRaw = (u8) => {
+      const txt = new TextDecoder('latin1').decode(u8);
+      const out = []; const re = /stream\r?\n/g; let m;
+      while ((m = re.exec(txt))) {
+        const ds = m.index + m[0].length;
+        const os = txt.lastIndexOf('obj', m.index);
+        if (os < 0) continue;
+        const dict = txt.slice(os, m.index);
+        if (!/\/DCTDecode/.test(dict) || !/\/Subtype\s*\/Image/.test(dict)) continue;
+        if (u8[ds] !== 0xFF || u8[ds + 1] !== 0xD8) continue;
+        let end = -1;
+        const lm = /\/Length\s+(\d+)(\s+\d+\s+R)?/.exec(dict);
+        if (lm && !lm[2]) { const e = ds + Number(lm[1]); if (e <= u8.length) end = e; }
+        if (end < 0) end = txt.indexOf('endstream', ds);
+        if (end < 0) continue;
+        let e2 = end; while (e2 > ds + 2 && !(u8[e2 - 2] === 0xFF && u8[e2 - 1] === 0xD9) && e2 > end - 8) e2--;
+        out.push(u8.slice(ds, (u8[e2 - 2] === 0xFF && u8[e2 - 1] === 0xD9) ? e2 : end));
+      }
+      return out;
+    };
+    const extractJpegs = (u8, strict) => {
+      const imgs = extractJpegsRaw(u8);
+      if (!strict || !imgs.length) return imgs;
+      const txt = new TextDecoder('latin1').decode(u8);
+      const pages = (txt.match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
+      const risky = /\/SMask/.test(txt) || /\/DeviceCMYK/.test(txt) || /\/Separation/.test(txt);
+      if (risky || (pages > 0 && pages !== imgs.length)) return [];
+      return imgs;
+    };
+    const onPdfPick = (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) { this.setState({ perr: 'notpdf' }); return; }
+      this._pfile = f; this.setState({ pf: { name: f.name, size: f.size }, pdone: false, perr: '', pres: [] });
+    };
+    const choosePdf = () => { const el = document.getElementById('pw-pdf'); if (el) { el.value = ''; el.click(); } };
+    const runPdf = async () => {
+      const st = this.state || {}; const f = this._pfile;
+      if (!f || st.pbusy) return;
+      this.setState({ pbusy: true, pdone: false, perr: '' });
+      try {
+        const imgs = extractJpegs(new Uint8Array(await f.arrayBuffer()));
+        if (!imgs.length) { this.setState({ pbusy: false, perr: 'noimg' }); return; }
+        const png = (st.pfmt || 0) === 1; const k = PSC[st.pscale || 0]; const q = (st.pq || 92) / 100;
+        const base = f.name.replace(/\.[^.]+$/, '') || 'pdf';
+        const outs = [];
+        for (let i = 0; i < imgs.length; i++) {
+          const nm = base + '-' + (i + 1) + (png ? '.png' : '.jpg');
+          const raw = new Blob([imgs[i]], { type: 'image/jpeg' });
+          if (!png && k === 1 && q >= 0.99) { outs.push({ name: nm, blob: raw }); continue; }
+          try {
+            const im = await loadImg(raw);
+            const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            c.getContext('2d').drawImage(im, 0, 0, w, h);
+            const blob = await new Promise((r) => c.toBlob(r, png ? 'image/png' : 'image/jpeg', q));
+            if (blob) outs.push({ name: nm, blob });
+          } catch (err) { /* skip pictures this browser cannot decode */ }
+        }
+        if (!outs.length) { this.setState({ pbusy: false, perr: 'noimg' }); return; }
+        this._pres = outs;
+        this.setState({ pbusy: false, pdone: true, pres: outs.map((o) => ({ name: o.name, size: o.blob.size })) });
+      } catch (err) { this.setState({ pbusy: false, perr: 'noimg' }); }
+    };
+    const savePdfAll = async () => {
+      const ents = [];
+      for (const o of (this._pres || [])) ents.push({ name: o.name, bytes: new Uint8Array(await o.blob.arrayBuffer()) });
+      saveBlob('pixelway-pdf-images.zip', zipStore(ents));
+    };
+    const KLV = [{ q: 0.9, k: 1 }, { q: 0.78, k: 1 }, { q: 0.6, k: 1 }];
+    const onCmpPick = (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name) && !/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name)) { this.setState({ kerr: 'notpdf' }); return; }
+      this._kfile = f; this._kpdf = null; this._kimg = null; this.setState({ kf: { name: f.name, size: f.size }, kdone: false, kerr: '', kres: null });
+    };
+    const chooseCmp = () => { const el = document.getElementById('pw-cmp'); if (el) { el.value = ''; el.click(); } };
+    const runCmp = async () => {
+      const st = this.state || {}; const f = this._kfile;
+      if (!f || st.kbusy) return;
+      this.setState({ kbusy: true, kdone: false, kerr: '' });
+      try {
+        if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) {
+          const lvI = KLV[st.klv === undefined ? 1 : st.klv];
+          const isPng = /png$/i.test(f.type) || /\.png$/i.test(f.name);
+          const im = await loadImg(f);
+          let w = im.naturalWidth, h = im.naturalHeight;
+          if (w * h > 64e6) { const k2 = Math.sqrt(64e6 / (w * h)); w = Math.max(1, Math.floor(w * k2)); h = Math.max(1, Math.floor(h * k2)); }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const g = c.getContext('2d');
+          if (!isPng) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
+          g.drawImage(im, 0, 0, w, h);
+          const blob = await new Promise((r) => c.toBlob(r, isPng ? 'image/png' : 'image/jpeg', lvI.q));
+          if (!blob) throw new Error('blob');
+          const keep = blob.size >= f.size || (w !== im.naturalWidth);
+          const outB = (blob.size >= f.size) ? f : blob;
+          this._kpdf = null; this._kimg = outB; this._kext = (outB === f) ? ((f.name.match(/\.([^.]+)$/) || [0, isPng ? 'png' : 'jpg'])[1].toLowerCase()) : (isPng ? 'png' : 'jpg');
+          this.setState({ kbusy: false, kdone: true, kres: { before: f.size, after: outB.size, pages: 1 } });
+          return;
+        }
+        const imgs = extractJpegs(new Uint8Array(await f.arrayBuffer()), true);
+        if (!imgs.length) { this.setState({ kbusy: false, kerr: 'noimg' }); return; }
+        const lv = KLV[st.klv === undefined ? 1 : st.klv];
+        const list = [];
+        for (const raw of imgs) {
+          let w = 0, h = 0, bytes = raw;
+          const rb = new Blob([raw], { type: 'image/jpeg' });
+          try {
+            const im = await loadImg(rb);
+            w = im.naturalWidth; h = im.naturalHeight;
+            const cw = Math.max(1, Math.round(w * lv.k)), ch = Math.max(1, Math.round(h * lv.k));
+            const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(im, 0, 0, cw, ch);
+            const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', lv.q));
+            if (blob && blob.size < raw.length) { bytes = new Uint8Array(await blob.arrayBuffer()); w = cw; h = ch; }
+          } catch (err) { continue; }
+          list.push({ w, h, bytes });
+        }
+        if (!list.length) { this.setState({ kbusy: false, kerr: 'noimg' }); return; }
+        const pdf = buildPdf(list, 2, 0);
+        this._kpdf = pdf;
+        this.setState({ kbusy: false, kdone: true, kres: { before: f.size, after: pdf.length, pages: list.length } });
+      } catch (err) { this.setState({ kbusy: false, kerr: 'noimg' }); }
+    };
+    const convert = async (list) => {
+      if (isConv) { addConvFiles(list); return; }
+      const all = Array.from(list || []);
+      const pdfs = (isEdit || isFlip) ? all.filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) : [];
+      const files = all.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));
+      if (!files.length && !pdfs.length) { this.setState({ err: (isEdit || isFlip) ? t.errNonePdf : t.errNone }); return; }
+      const o = (this.state || {}).opts || {};
+      const size = o['jpg:0'] || 0, orient = o['jpg:1'] || 0, qual = o['jpg:2'] || 0;
+      if (isEdit) {
+        this.setState({ phase: 1, prog: 0, drag: false, err: '' });
+        clearTimeout(this._t1);
+        this._t1 = setTimeout(() => this.setState({ prog: 90 }), 60);
+        try {
+          const pgs = [];
+          for (const pf of pdfs) {
+            const jp = extractJpegs(new Uint8Array(await pf.arrayBuffer()));
+            for (const j of jp) { if (pgs.length >= 20) break; try { pgs.push(await small(new Blob([j], { type: 'image/jpeg' }), 1600)); } catch (e2) {} }
+          }
+          for (const f of files) { if (pgs.length >= 20) break; pgs.push(await small(f, 1600)); }
+          if (!pgs.length) { clearTimeout(this._t1); this.setState({ phase: 0, prog: 0, err: t.errPdfNoImg }); return; }
+          this._epages = pgs;
+          this.setState({ prog: 100, epi: 0, items: {}, esel: 0 });
+          this._t2 = setTimeout(() => this.setState({ phase: 2 }), 350);
+        } catch (e) { this.setState({ phase: 0, prog: 0, err: t.errFail }); }
+        return;
+      }
+      if (isFlip) {
+        this.setState({ phase: 1, prog: 0, drag: false, err: '', fb: 0 });
+        clearTimeout(this._t1);
+        this._t1 = setTimeout(() => this.setState({ prog: 90 }), 60);
+        try {
+          const bf = [];
+          for (const pf of pdfs) {
+            const jp = extractJpegs(new Uint8Array(await pf.arrayBuffer()));
+            for (const j of jp) bf.push(new Blob([j], { type: 'image/jpeg' }));
+          }
+          for (const f of files) bf.push(f);
+          if (!bf.length) { clearTimeout(this._t1); this.setState({ phase: 0, prog: 0, err: t.errPdfNoImg }); return; }
+          await buildBook(bf);
+          this.setState({ prog: 100 });
+          this._t2 = setTimeout(() => this.setState({ phase: 2 }), 350);
+        } catch (e) { this.setState({ phase: 0, prog: 0, err: t.errFail }); }
+        return;
+      }
+      this.setState({ phase: 1, prog: 0, drag: false, err: '' });
+      clearTimeout(this._t1);
+      this._t1 = setTimeout(() => this.setState({ prog: 90 }), 60);
+      try {
+        const imgs = [];
+        for (const f of files) {
+          if (qual === 0 && /jpe?g$/i.test(f.type || f.name)) {
+            const im = await loadImg(f);
+            imgs.push({ w: im.naturalWidth, h: im.naturalHeight, bytes: new Uint8Array(await f.arrayBuffer()) });
+          } else {
+            imgs.push(await toJpeg(f, qual === 1 ? 0.9 : qual === 2 ? 0.7 : 0.95));
+          }
+        }
+        this._pdf = buildPdf(imgs, size, orient);
+        this._pages = imgs.length;
+        this.setState({ prog: 100 });
+        this._t2 = setTimeout(() => this.setState({ phase: 2 }), 350);
+      } catch (e) {
+        this.setState({ phase: 0, prog: 0, err: t.errFail });
+      }
+    };
+    const start = () => {
+      if (!isReal) { startDemo(); return; }
+      const el = document.getElementById('pw-file');
+      if (el) { el.value = ''; el.click(); }
+    };
+    const onFiles = (e) => { convert(e.target.files); };
+    const download = async () => {
+      if (!isReal || !this._pdf) return;
+      try {
+        const dl = await window.claude.use('downloads');
+        if (!dl) throw new Error('na');
+        await dl.save({ filename: 'pixelway.pdf', data: this._pdf.slice(0) });
+      } catch (e) {
+        if (!e || e.code !== 'declined') this.setState({ err: t.saveFail });
+      }
+    };
+    const reset = () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this.setState({ kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
+    const setTool = (id) => () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this.setState({ kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, tool: id, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
+    const setLang = (v) => () => { try { window.localStorage.setItem('pw-lang', v); } catch (e) {} this.setState({ lang: v }); };
+    const onDragOver = (e) => { e.preventDefault(); if (!(this.state || {}).drag) this.setState({ drag: true }); };
+    const onDragLeave = () => this.setState({ drag: false });
+    const onDrop = (e) => {
+      e.preventDefault();
+      if (isReal) { this.setState({ drag: false }); convert(e.dataTransfer && e.dataTransfer.files); }
+      else startDemo();
+    };
+
+    const tool = TOOLS.find((x) => x.id === s.tool) || TOOLS[0];
+    const pickTool = (id, extra) => () => { setTool(id)(); if (extra) this.setState(extra); };
+    const CATS = [
+      { id: 'img', n: ['Convert', '文件转换'], def: 'convert', icon: 'M4 12a8 8 0 0113.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 01-13.7 5.6L4 16M4 20v-4h4' },
+      { id: 'pdfe', n: ['PDF Edit', 'PDF 编辑'], def: 'edit', icon: 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',
+        groups: [{ t: ['Edit and tidy', '编辑与整理'], items: [['edit', ['Edit PDF', '编辑 PDF']], ['compress', ['Compress files', '压缩文件']]] }] },
+      { id: 'merge', n: ['Merge PDF', '合并 PDF'], def: 'merge', icon: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5' },
+      { id: 'flip', n: ['Flipbook', '翻页书'], def: 'flip', icon: 'M12 6c-1.5-1.3-3.5-2-6-2H3v14h3c2.5 0 4.5.7 6 2m0-14c1.5-1.3 3.5-2 6-2h3v14h-3c-2.5 0-4.5.7-6 2m0-14v14' }
+    ];
+    const curCat = CATS.find((c) => c.id === s.cat) || CATS[0];
+    const tabs = CATS.map((c) => {
+      const on = c.id === s.cat;
+      return {
+        label: L(c.n), icon: c.icon, on, pick: pickTool(c.def, Object.assign({ cat: c.id }, c.preset || {})),
+        shadow: on ? '0 0 0 4px rgba(75,55,45,0.15),0 10px 24px rgba(75,55,45,0.35)' : 'none',
+        bg: on ? accent : '#FFFFFF', fg: on ? '#FFFFFF' : '#4B372D', border: on ? accent : '#E4DED3'
+      };
+    });
+    const dots = CATS.map((c) => ({ size: c.id === s.cat ? 10 : 6, bg: c.id === s.cat ? '#4B372D' : '#C9BDA3' }));
+    const mg = {};
+    ['choose'].forEach((k) => {
+      const on = s.mag && s.mag.k === k;
+      mg[k] = {
+        tf: on ? 'translate(' + s.mag.x.toFixed(1) + 'px,' + s.mag.y.toFixed(1) + 'px)' : 'translate(0px,0px)',
+        move: (e) => {
+          const now = Date.now();
+          if (this._mgT && now - this._mgT < 24) return;
+          this._mgT = now;
+          const r = e.currentTarget.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.12;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.4;
+          this.setState({ mag: { k, x: Math.max(-14, Math.min(14, dx)), y: Math.max(-8, Math.min(8, dy)) } });
+        },
+        leave: () => this.setState({ mag: null })
+      };
+    });
+    const groups = tool.groups.map((g, gi) => {
+      const key = tool.id + ':' + gi;
+      const sel = s.opts[key] || 0;
+      return {
+        label: L(g[0]),
+        choices: g[1].map((c, ci) => ({
+          text: L(c), on: sel === ci, cls: sel === ci ? 'pop' : '',
+          bg: sel === ci ? '#4B372D' : 'transparent', fg: sel === ci ? '#FFFFFF' : '#4B372D', border: sel === ci ? '#4B372D' : '#C9BDA3',
+          pick: () => {
+            const cur = (this.state || {}).opts || {};
+            this.setState({ opts: Object.assign({}, cur, { [key]: ci }) });
+          }
+        }))
+      };
+    });
+
+    const FBTPL = "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1\">\n<title>Flipbook<\/title>\n<style>\n*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}\nbody{display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}\n#stage{position:relative;perspective:2400px}\n.leaf{position:absolute;top:0;transform-style:preserve-3d;transform-origin:left center;will-change:transform}\n.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:0 6px 6px 0;box-shadow:0 1px 3px rgba(0,0,0,.25)}\n.face img{width:100%;height:100%;display:block;object-fit:fill;pointer-events:none;-webkit-user-drag:none}\n.back{transform:rotateY(180deg);border-radius:6px 0 0 6px}\n.shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 60%)}\n.back .shade{background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,0) 60%)}\n#bar{display:flex;align-items:center;gap:14px;margin-top:20px;color:#fff;font-size:13px}\n#bar button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#4B372D;font-size:20px;cursor:pointer}\n#bar button:disabled{opacity:.35;cursor:default}\n#hint{margin-top:10px;color:rgba(255,255,255,.75);font-size:11px;text-align:center;padding:0 16px}\n<\/style><\/head><body>\n<div id=\"stage\"><\/div>\n<div id=\"bar\"><button id=\"pv\" aria-label=\"Previous\">&#8249;<\/button><span id=\"pg\"><\/span><button id=\"nx\" aria-label=\"Next\">&#8250;<\/button><\/div>\n<div id=\"hint\"><\/div>\n<script>\nvar D=__DATA__;\nvar P=D.pages,R=D.ratio||0.7,TH=D.theme,DUR=D.dur,ZH=/^zh/i.test(navigator.language||'');\ndocument.body.style.background=TH[0];document.title=D.title||'Flipbook';\ndocument.getElementById('hint').textContent=ZH?'点击页面两侧、拖动页面或用方向键翻页':'Click the page edges, drag a page, or use the arrow keys to turn pages';\nvar stage=document.getElementById('stage'),spread=true,W=300,H=400,leaves=[],f=0,busy=false;\nfunction build(){\n  stage.innerHTML='';leaves=[];\n  if(spread){for(var i=0;i<P.length;i+=2)leaves.push([P[i],P[i+1]||null]);}\n  else{for(var j=0;j<P.length;j++)leaves.push([P[j],null]);}\n  leaves.forEach(function(L,i){\n    var d=document.createElement('div');d.className='leaf';\n    d.innerHTML='<div class=\"face front\"><img alt=\"\" src=\"'+L[0]+'\"><div class=\"shade\"><\/div><\/div><div class=\"face back\" style=\"background:'+TH[1]+'\">'+(L[1]?'<img alt=\"\" src=\"'+L[1]+'\">':'')+'<div class=\"shade\"><\/div><\/div>';\n    stage.appendChild(d);L.el=d;\n  });\n  layout();\n}\nfunction layout(){\n  var vw=innerWidth,vh=innerHeight-110;\n  spread=vw/vh>1.05&&vw>640;\n  var Wmax=spread?vw*0.94/2:vw*0.9;\n  W=Math.min(Wmax,vh*0.9*R);H=W/R;\n  stage.style.width=(spread?W*2:W)+'px';stage.style.height=H+'px';\n}\nfunction pose(i,deg,anim){\n  var L=leaves[i];if(!L)return;var el=L.el;\n  el.style.width=W+'px';el.style.height=H+'px';el.style.left=(spread?W:0)+'px';\n  el.style.transition=anim?'transform '+DUR+'s cubic-bezier(.3,.1,.2,1)':'none';\n  el.style.transform='rotateY('+deg+'deg)';\n  var sh=el.querySelectorAll('.shade'),a=Math.abs(deg);\n  var s=Math.sin(Math.min(180,a)*Math.PI/180);\n  sh[0].style.opacity=deg>-90?s*0.9:0;sh[1].style.opacity=deg<=-90?s*0.9:0;\n  el.style.visibility=(!spread&&deg<=-179.5)?'hidden':'visible';\n}\nfunction settle(anim){\n  layout();\n  leaves.forEach(function(L,i){\n    pose(i,i<f?-180:0,anim);\n    L.el.style.zIndex=i<f?i:leaves.length-i;\n  });\n  var closed=f===0,end=f===leaves.length;\n  if(spread){var off=closed?-W/2:(end?W/2:0);stage.style.transition=anim?'transform '+DUR+'s':'none';stage.style.transform='translateX('+off+'px)';}\n  else stage.style.transform='';\n  var np=P.length,cur;\n  if(spread){var l=f*2,r=f*2+1;cur=closed?1:(end?np:(l+1)+'-'+(r+1>np?np:r+1));}\n  else cur=Math.min(np,f+1);\n  document.getElementById('pg').textContent=(ZH?'第 ':'Page ')+cur+(ZH?' 页 / 共 ':' of ')+np+(ZH?' 页':'');\n  document.getElementById('pv').disabled=f===0;document.getElementById('nx').disabled=f===leaves.length||(spread?false:f>=leaves.length-1&&false);\n}\nfunction turn(dir){\n  if(busy)return;var n=f+dir;if(n<0||n>leaves.length)return;\n  if(!spread&&n>leaves.length-1)return;\n  var i=dir>0?f:n;busy=true;leaves[i].el.style.zIndex=999;\n  f=n;\n  if(DUR===0){settle(false);busy=false;return;}\n  pose(i,dir>0?-180:0,true);\n  setTimeout(function(){settle(true);busy=false;},DUR*1000);\n  var pgEl=document.getElementById('pg');settleLabel();\n}\nfunction settleLabel(){settle0();}\nfunction settle0(){var np=P.length,cur,closed=f===0,end=f===leaves.length;\n  if(spread){var l=f*2,r=f*2+1;cur=closed?1:(end?np:(l+1)+'-'+(r+1>np?np:r+1));}else cur=Math.min(np,f+1);\n  document.getElementById('pg').textContent=(ZH?'第 ':'Page ')+cur+(ZH?' 页 / 共 ':' of ')+np+(ZH?' 页':'');\n  document.getElementById('pv').disabled=f===0;document.getElementById('nx').disabled=spread?f===leaves.length:f>=leaves.length-1;}\ndocument.getElementById('pv').onclick=function(){turn(-1)};\ndocument.getElementById('nx').onclick=function(){turn(1)};\naddEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='PageDown')turn(1);if(e.key==='ArrowLeft'||e.key==='PageUp')turn(-1)});\n/* drag */\nvar drag=null;\nstage.addEventListener('pointerdown',function(e){\n  if(busy)return;var r=stage.getBoundingClientRect();\n  var right=spread?e.clientX>r.left+r.width/2+(f===0?-r.width/4:0):true;\n  if(!spread){right=e.clientX>r.left+r.width/2}\n  if(spread&&f===0)right=true;if(spread&&f===leaves.length)right=false;\n  var dir=right?1:-1;if(f+dir<0||f+dir>leaves.length)return;\n  if(!spread&&f+dir>leaves.length-1)return;\n  drag={dir:dir,x:e.clientX,i:dir>0?f:f-1,p:0,t:Date.now(),moved:false};\n  try{stage.setPointerCapture(e.pointerId)}catch(x){}\n});\nstage.addEventListener('pointermove',function(e){\n  if(!drag)return;var dx=(e.clientX-drag.x)*-drag.dir;\n  if(Math.abs(e.clientX-drag.x)>4)drag.moved=true;\n  var p=Math.max(0,Math.min(1,dx/(W*1.1)));drag.p=p;\n  if(drag.moved){var L=leaves[drag.i];L.el.style.zIndex=999;pose(drag.i,drag.dir>0?-180*p:-180*(1-p),false);}\n});\nfunction endDrag(e){\n  if(!drag)return;var d=drag;drag=null;\n  if(!d.moved){turn(d.dir);return}\n  var quick=Date.now()-d.t<350&&d.p>0.08;\n  if(d.p>0.35||quick){f+=d.dir;busy=true;\n    pose(d.i,d.dir>0?-180:0,true);settle0();\n    setTimeout(function(){settle(true);busy=false;},(DUR||0.4)*600);}\n  else{pose(d.i,d.dir>0?0:-180,true);setTimeout(function(){settle(true)},300);}\n}\nstage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);\nvar rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){var was=spread;layout();if(was!==spread){f=0;build();}settle(false);settle0()},120)});\nlayout();build();settle(false);settle0();\n<\/script><\/body><\/html>\n";
+    const exportFn = async () => {
+      const st = this.state || {};
+      if (!this._blobs || st.expBusy) return;
+      this.setState({ expBusy: true, expErr: '' });
+      try {
+        const pages = [];
+        for (const b of this._blobs) {
+          const u8 = new Uint8Array(await b.arrayBuffer()); let bin = '';
+          for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+          pages.push('data:image/jpeg;base64,' + btoa(bin));
+        }
+        const o = st.opts || {};
+        const themesX = [['#E3D2B8', '#FFFDF8', '#7A5A44'], ['#26201C', '#F5F0E8', '#3A332D'], ['#5A3A28', '#F3E8DD', '#2F1D12']];
+        const durX = [1.25, 1.7, 0][o['flip:1'] || 0];
+        const data = JSON.stringify({ pages, ratio: this._ratio || 0.7, theme: themesX[o['flip:0'] || 0], dur: durX, title: 'Flipbook' }).replace(/</g, '\\u003c');
+        const html = FBTPL.replace('__DATA__', () => data);
+        await saveBlob('flipbook.html', new Blob([html], { type: 'text/html' }));
+        this.setState({ expBusy: false });
+      } catch (e) { this.setState({ expBusy: false, expErr: 'x' }); }
+    };
+    const shareFn = async () => {
+      const st = this.state || {};
+      if (st.shareBusy || !this._blobs) return;
+      this.setState({ shareBusy: true, shareErr: '', shareCode: '', shareWhy: '' });
+      let stage = 'start';
+      try {
+        stage = 'cap';
+        const assets = await window.claude.use('assets');
+        const db = await window.claude.use('db');
+        if (!assets) throw { code: 'assets_unavailable' };
+        if (!db) throw { code: 'db_unavailable' };
+        stage = 'upload';
+        const ids = [];
+        for (const b of this._blobs) { const r = await assets.upload(b, { type: 'image/jpeg' }); ids.push(r.id); }
+        stage = 'save';
+        const code = Math.random().toString(36).slice(2, 6) + Math.random().toString(36).slice(2, 6);
+        const o = st.opts || {};
+        await db.doc('flipbooks/' + code).set({ assets: ids, np: this._np, ratio: this._ratio, theme: o['flip:0'] || 0, curl: o['flip:1'] || 0, created: Date.now() });
+        this.setState({ shareBusy: false, shareCode: code });
+      } catch (e) {
+        this.setState({ shareBusy: false, shareErr: 'share', shareWhy: stage + ' / ' + ((e && (e.code || e.message)) || 'unknown') });
+      }
+    };
+    const openCode = () => { const c = String((this.state || {}).codeIn || '').trim().replace(/[^A-Za-z0-9]/g, ''); if (c) this.openBook(c); };
+    const lv = this._leaves || [];
+    const nl = lv.length;
+    const themes = [['#E3D2B8', '#FFFDF8', '#7A5A44'], ['#26201C', '#F5F0E8', '#3A332D'], ['#5A3A28', '#F3E8DD', '#2F1D12']];
+    const th = themes[s.opts['flip:0'] || 0];
+    const dur = [1.25, 1.7, 0][s.opts['flip:1'] || 0];
+    const go = (d) => () => { const st = this.state || {}; const f = st.fb || 0; const n = Math.max(0, Math.min(nl, f + d)); if (n !== f) this.setState({ fb: n, last: Math.min(f, n), cnt: (st.cnt || 0) + 1, settle: false, dg: null }); };
+    const dg = s.dg;
+    const EASE = 'cubic-bezier(.3,.1,.2,1)';
+    const pd = (e) => {
+      if (e.button > 0) return;
+      const st = this.state || {}; const f = st.fb || 0;
+      const r = e.currentTarget.getBoundingClientRect();
+      const right = e.clientX > r.left + r.width / 2;
+      if (right ? f >= nl : f <= 0) return;
+      this._dg = { i: right ? f : f - 1, dir: right ? 1 : -1, x0: e.clientX, y0: e.clientY, r, u0: ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)), moved: false, a: right ? 0 : 180 };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+    };
+    const pm = (e) => {
+      const d = this._dg; if (!d) return;
+      if (!d.moved && Math.abs(e.clientX - d.x0) < 8) return;
+      d.moved = true;
+      const now = Date.now(); if (this._dgT && now - this._dgT < 14) return; this._dgT = now;
+      const u = Math.max(-1, Math.min(1, (e.clientX - (d.r.left + d.r.width / 2)) / (d.r.width / 2)));
+      let a;
+      if (d.dir === 1) { const p = Math.max(0, Math.min(1, (d.u0 - u) / (d.u0 + 1))); a = p * 180; }
+      else { const p = Math.max(0, Math.min(1, (u - d.u0) / (1 - d.u0))); a = 180 * (1 - p); }
+      d.a = a;
+      this.setState({ dg: { i: d.i, a, ty: Math.max(0, Math.min(1, (e.clientY - d.r.top) / d.r.height)) }, settle: false });
+    };
+    const pu = (e) => {
+      const d = this._dg; this._dg = null; if (!d) return;
+      const st = this.state || {}; const f = st.fb || 0;
+      if (!d.moved) { go(d.dir)(); return; }
+      const commit = d.dir === 1 ? d.a > 40 : d.a < 140;
+      const n = commit ? f + d.dir : f;
+      this.setState({ dg: null, fb: n, settle: true, last: -1 });
+    };
+    const par = (s.cnt || 0) % 2 ? 'A' : 'B';
+    const act = (s.cnt || 0) > 0;
+    const pageNo = s.fb === 0 ? 1 : Math.min(this._np || 1, s.fb * 2);
+    const errTxt = (k) => (k === 'nf' ? t.eNf : k === 'share' ? t.eShare : k === 'open' ? t.eOpen : '');
+    const fb = {
+      leaves: lv.map((l, i) => ({
+        front: l.front, back: l.back || '', backShow: l.back ? 'block' : 'none',
+        shade: !dg && act && i === s.last && dur > 0 ? 'shade' + par + ' ' + dur + 's ease-in-out' : 'none',
+        lift: !dg && act && i === s.last && dur > 0 ? 'lift' + par + ' ' + dur + 's ease-in-out' : 'none',
+        shO: dg && i === dg.i ? Math.sin(dg.a * Math.PI / 180).toFixed(2) : 0,
+        trans: dg && i === dg.i ? 'none' : 'transform ' + (s.settle ? 0.7 : dur) + 's ' + EASE,
+        tf: dg && i === dg.i ? 'rotateX(' + ((dg.ty - 0.5) * -10 * Math.sin(dg.a * Math.PI / 180)).toFixed(2) + 'deg) rotateY(' + (-dg.a).toFixed(2) + 'deg)' : (i < s.fb ? 'rotateY(-180deg)' : 'rotateY(0deg)'),
+        z: dg && i === dg.i ? 500 : (i < s.fb ? i + 1 : nl - i)
+      })),
+      stage: th[0], paper: th[1], cover: th[2], dur, slide: dur > 0 ? 0.9 : 0,
+      pd, pm, pu, castOp: dg ? (Math.sin(dg.a * Math.PI / 180) * 0.5).toFixed(2) : 0,
+      cornerR: !dg && s.fb < nl ? 1 : 0, cornerL: !dg && s.fb > 0 && s.fb < nl ? 0.8 : (!dg && s.fb >= nl && nl > 0 ? 0.8 : 0),
+      hint: zh ? '从页面右下角按住并向左慢慢拖动来翻页,手机上用手指滑动;也可以点一下页面或用下方按钮。' : 'Press the bottom-right corner and drag left to turn the page slowly. On a phone, swipe with your finger — or just tap the page or use the buttons.',
+      shift: s.fb === 0 ? 'translateX(-25%)' : s.fb >= nl ? 'translateX(25%)' : 'translateX(0)',
+      coverL: s.fb > 0 ? 1 : 0, coverR: s.fb < nl ? 1 : 0,
+      spine: s.fb > 0 && s.fb < nl ? 1 : 0.5,
+      edgeL: Math.round(2 + 12 * (s.fb / Math.max(1, nl))), edgeR: Math.round(2 + 12 * ((nl - s.fb) / Math.max(1, nl))),
+      cast: !dg && act && dur > 0 ? 'cast' + par + ' ' + dur + 's ease-in-out' : 'none',
+      ratio2: ((this._ratio || 0.7) * 2).toFixed(3), w2: Math.round(Math.min(900, 520 * (this._ratio || 0.7) * 2)),
+      prev: go(-1), next: go(1),
+      prevO: s.fb > 0 ? 1 : 0.35, nextO: s.fb < nl ? 1 : 0.35,
+      prevL: zh ? '上一页' : 'Previous page', nextL: zh ? '下一页' : 'Next page',
+      label: (zh ? '第 ' : 'Page ') + pageNo + (zh ? ' 页 / 共 ' : ' of ') + (this._np || 0) + (zh ? ' 页' : '')
+    };
+    const link = 'https://claude.ai/artifact/DQC7yXQ2ftJF4xCZaao9iJ?book=' + (s.shareCode || '');
+    const epg = this._epages || [];
+    const ecur = epg[s.epi] || epg[0] || { url: '', w: 8, h: 11 };
+    const elist = (s.items[s.epi] || []);
+    const esel = elist.find((x) => x.id === s.esel);
+    const moveFn = (id) => (e) => {
+      const d = this._drag; if (!d || d.id !== id) return;
+      const now = Date.now(); if (this._dT && now - this._dT < 16) return; this._dT = now;
+      const b = d.box;
+      const nx = Math.max(0, Math.min(96, ((e.clientX - b.left) / b.width) * 100 - d.ox));
+      const ny = Math.max(0, Math.min(96, ((e.clientY - b.top) / b.height) * 100 - d.oy));
+      const st = this.state || {};
+      const arr = getItems(st).map((x) => (x.id === id ? Object.assign({}, x, { x: nx, y: ny }) : x));
+      const m = Object.assign({}, st.items || {}); m[st.epi || 0] = arr; this.setState({ items: m });
+    };
+    const downFn = (id) => (e) => {
+      const st = this.state || {};
+      const pageEl = e.currentTarget.closest('[data-page]'); if (!pageEl) return;
+      const b = pageEl.getBoundingClientRect();
+      const it = getItems(st).find((x) => x.id === id); if (!it) return;
+      this._drag = { id, box: b, ox: ((e.clientX - b.left) / b.width) * 100 - it.x, oy: ((e.clientY - b.top) / b.height) * 100 - it.y };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+      this.setState({ esel: id });
+    };
+    const upFn = () => { this._drag = null; };
+    const SW = ['#1D1B18', '#4B372D', '#5A6B47', '#A4472F', '#2F5D9E', '#C98A1B', '#FFFFFF'];
+    const ed = {
+      url: ecur.url, ratio: (ecur.w / ecur.h).toFixed(4),
+      items: elist.map((x) => ({
+        id: x.id, t: x.t, left: x.x + '%', top: x.y + '%', fs: (x.size / 8) + 'cqw', fam: EFONTS[x.font].css, color: x.color,
+        wt: x.b ? 700 : 400, st: x.i ? 'italic' : 'normal',
+        bg: x.cover || 'transparent', pad: x.cover ? '0.15em' : '0', mar: x.cover ? '-0.15em' : '0',
+        ol: x.id === s.esel ? '2px dashed #5A6B47' : '1px dashed rgba(90,107,71,0.0)',
+        down: downFn(x.id), move: moveFn(x.id), up: upFn
+      })),
+      has: !!esel, pe: esel ? 'auto' : 'none', dim: esel ? 1 : 0.45,
+      text: esel ? esel.t : '', size: esel ? esel.size : 44, color: esel ? esel.color : '#1D1B18',
+      setText: (e) => patchSel({ t: e.target.value }), setSize: (e) => patchSel({ size: Number(e.target.value) }), setColor: (e) => patchSel({ color: e.target.value }),
+      toggleB: () => patchSel({ b: !(esel && esel.b) }), toggleI: () => patchSel({ i: !(esel && esel.i) }),
+      bOn: !!(esel && esel.b), iOn: !!(esel && esel.i),
+      bBg: esel && esel.b ? '#4B372D' : 'transparent', bFg: esel && esel.b ? '#FFFFFF' : '#4B372D',
+      iBg: esel && esel.i ? '#4B372D' : 'transparent', iFg: esel && esel.i ? '#FFFFFF' : '#4B372D',
+      fonts: EFONTS.map((f, fi) => ({ text: L(f.n), fam: f.css, on: !!(esel && esel.font === fi), bg: esel && esel.font === fi ? '#4B372D' : 'transparent', fg: esel && esel.font === fi ? '#FFFFFF' : '#4B372D', pick: () => patchSel({ font: fi }) })),
+      swatches: SW.map((c) => ({ c, ring: esel && esel.color.toLowerCase() === c.toLowerCase() ? '0 0 0 3px #5A6B47' : '0 0 0 1px #C9BDA3', pick: () => patchSel({ color: c }) })),
+      add: addText, del: delSel, exp: exportEdit,
+      title: esel ? t.editTitle : t.selTitle,
+      status: s.phase === 1 ? t.working : (epg.length ? t.nPages(epg.length) : t.noFile),
+      hasPages: epg.length > 0, noPages: epg.length === 0,
+      addO: epg.length ? 1 : 0.45, addPe: epg.length ? 'auto' : 'none',
+      expPe: epg.length ? 'auto' : 'none',
+      fontOpts: EFONTS.map((f, fi) => ({ v: fi, text: L(f.n), sel: !!(esel && esel.font === fi) })),
+      fontIdx: esel ? esel.font : 0,
+      setFont: (e) => patchSel({ font: Number(e.target.value) }),
+      pt: esel ? Math.round(esel.size * 0.7438) : 16,
+      setPt: (e) => patchSel({ size: Math.max(5, Math.min(160, Number(e.target.value) / 0.7438)) }),
+      coverColor: esel && esel.cover ? esel.cover : '#FFFFFF',
+      setCover: (e) => patchSel({ cover: e.target.value }),
+      clearCover: () => patchSel({ cover: '' }),
+      noCover: !!(esel && !esel.cover),
+      ncBg: esel && !esel.cover ? '#4B372D' : 'transparent', ncFg: esel && !esel.cover ? '#FFFFFF' : '#4B372D',
+      expLabel: s.busyExp ? t.working : t.exportPdf, expO: s.busyExp ? 0.6 : 1,
+      multi: epg.length > 1,
+      pageLabel: t.pageW(s.epi + 1, epg.length),
+      prev: () => this.setState({ epi: Math.max(0, s.epi - 1), esel: 0 }), next: () => this.setState({ epi: Math.min(epg.length - 1, s.epi + 1), esel: 0 }),
+      prevO: s.epi > 0 ? 1 : 0.35, nextO: s.epi < epg.length - 1 ? 1 : 0.35
+    };
+    const cfm = CFM[s.cfmt] || CFM[0];
+    const cerrTxt = s.cerr === 'webp' ? t.cvWebp : s.cerr === 'fail' ? t.cvFail : s.cerr === 'pdf' ? t.errPdfNoImg : s.cerr === 'save' ? t.saveFail : s.cerr;
+    const FMNAMES = [['JPG', ['Everyday photos', '通用照片']], ['PNG', ['Transparency', '透明背景']], ['WebP', ['Small & efficient', '轻巧高效']], ['PDF', ['Easy to share', '便于分享']]];
+    const nc = s.cn.length;
+    const cv = {
+      fmts: FMNAMES.map((f, i) => ({ name: f[0], sub: L(f[1]), on: s.cfmt === i, bg: s.cfmt === i ? '#F6EEE3' : '#FFFFFF', bd: s.cfmt === i ? '#4B372D' : '#E4DED3', sw: s.cfmt === i ? '2px' : '1px', pick: () => this.setState({ cfmt: i, cdone: false, cerr: '' }) })),
+      files: s.cn.map((f) => ({ name: f.name, size: fmtKB(f.size), rm: () => { this._cfiles = (this._cfiles || []).filter((x, k) => k !== f.i); syncC(); } })),
+      hasFiles: nc > 0, noFiles: nc === 0, count: t.cvFiles(nc),
+      more: s.cmore, moreIcon: s.cmore ? 'M5 12h14' : 'M12 5v14M5 12h14', toggleMore: () => this.setState({ cmore: !s.cmore }),
+      showQ: cfm.ext === 'jpg' || cfm.ext === 'webp' || cfm.ext === 'pdf', q: s.cq, setQ: (e) => this.setState({ cq: Number(e.target.value) }),
+      maxOpts: CMAX.map((m, i) => ({ text: m ? m + ' px' : t.cvOrig, on: s.cmax === i, bg: s.cmax === i ? '#4B372D' : 'transparent', fg: s.cmax === i ? '#FFFFFF' : '#4B372D', pick: () => this.setState({ cmax: i }) })),
+      bg: s.cbg, setBg: (e) => this.setState({ cbg: e.target.value }),
+      isPdf: cfm.ext === 'pdf',
+      goLabel: s.cbusy ? t.cvBusy : nc ? t.cvGo(nc) : t.cvStart,
+      goBg: nc && !s.cbusy ? '#4B372D' : '#CBB9AD', goPe: nc && !s.cbusy ? 'auto' : 'none',
+      go: runConv, clear: () => { this._cfiles = []; this._cres = []; this.setState({ cn: [], cdone: false, cerr: '', cres: [] }); },
+      done: s.cdone,
+      results: (s.cres || []).map((r, i) => ({
+        name: r.name, size: fmtKB(r.size),
+        delta: r.src ? (r.size < r.src ? '−' + Math.round((1 - r.size / r.src) * 100) + '%' : '+' + Math.round((r.size / r.src - 1) * 100) + '%') : '',
+        dl: () => saveBlob(r.name, (this._cres || [])[i].blob)
+      })),
+      many: (s.cres || []).length > 1, all: saveAll, err: cerrTxt
+    };
+    const menu = (curCat.groups || []).map((g) => ({
+      title: L(g.t),
+      items: g.items.map((it) => {
+        const id = it[0]; const pre = it[2]; const soonF = !!SOON[id]; const b = BD[id];
+        const on = id === s.tool && (!pre || s.cfmt === pre.cfmt);
+        return { label: L(it[1]), tag: soonF ? t.soonTag : (id === 'pdf' || id === 'compress' ? t.pfTag : ''), on, badge: b[0], bg: b[1], fg: b[2], bfs: b[0].length > 2 ? 7 : 11,
+          fw: on ? 800 : 600, color: soonF ? '#8A7C6E' : '#1D1B18', rowBg: on ? '#F6EEE3' : 'transparent', pick: pickTool(id, pre) };
+      })
+    }));
+    const sb = BD[s.tool] || BD.pdf;
+    const soon = { name: L(tool.n), desc: L(tool.d), badge: sb[0], bg: sb[1], fg: sb[2], why: L(/^pdf$|^merge$|^compress$/.test(s.tool) ? WHY_PDF : WHY_SRV), go: pickTool('convert', { cat: 'img' }) };
+    const pf = {
+      name: s.pf ? s.pf.name : t.pfNone, has: !!s.pf,
+      fmtOpts: ['JPG', 'PNG'].map((n, i) => ({ v: i, text: n, sel: s.pfmt === i })), fmtIdx: s.pfmt, setFmt: (e) => this.setState({ pfmt: Number(e.target.value), pdone: false }),
+      scaleOpts: [t.pfOrig, '0.75×', '0.5×'].map((n, i) => ({ v: i, text: n, sel: s.pscale === i })), scaleIdx: s.pscale, setScale: (e) => this.setState({ pscale: Number(e.target.value), pdone: false }),
+      q: s.pq, setQ: (e) => this.setState({ pq: Number(e.target.value), pdone: false }), showQ: s.pfmt === 0,
+      choose: choosePdf, onPick: onPdfPick, go: runPdf,
+      goLabel: s.pbusy ? t.cvBusy : s.pf ? t.pfGo : t.pfGoNone,
+      goBg: s.pf && !s.pbusy ? '#4B372D' : '#CBB9AD', goPe: s.pf && !s.pbusy ? 'auto' : 'none',
+      err: s.perr === 'noimg' ? t.pfNoImg : s.perr === 'notpdf' ? t.pfNotPdf : '',
+      done: s.pdone, count: t.pfCount((s.pres || []).length), many: (s.pres || []).length > 1, all: savePdfAll,
+      results: (s.pres || []).map((r, i) => ({ name: r.name, size: fmtKB(r.size), dl: () => saveBlob(r.name, (this._pres || [])[i].blob) }))
+    };
+    const isMg = s.tool === 'merge';
+    const mfiles = this._mf || [];
+    const addMerge = (list) => {
+      const ok = Array.from(list || []).filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));
+      if (!ok.length) { this.setState({ merr: 'none', mdone: false }); return; }
+      this._mid = this._mid || 0;
+      this._mf = (this._mf || []).concat(ok.map((f) => ({ id: ++this._mid, f, pdf: /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) })));
+      this._mpdf = null; this.setState({ merr: '', mdone: false, mn: ((this.state || {}).mn || 0) + 1 });
+    };
+    const mMove = (i, d) => { const a = this._mf || []; const j = i + d; if (j < 0 || j >= a.length) return; const x = a[i]; a[i] = a[j]; a[j] = x; this._mpdf = null; this.setState({ mdone: false, mn: ((this.state || {}).mn || 0) + 1 }); };
+    const mRemove = (i) => { (this._mf || []).splice(i, 1); this._mpdf = null; this.setState({ mdone: false, mn: ((this.state || {}).mn || 0) + 1 }); };
+    const runMerge = async () => {
+      const a = this._mf || []; if (!a.length || (this.state || {}).mbusy) return;
+      this.setState({ mbusy: true, mdone: false, merr: '' });
+      try {
+        const pages = []; let skipped = 0;
+        for (const it of a) {
+          if (it.pdf) {
+            const jp = extractJpegs(new Uint8Array(await it.f.arrayBuffer()));
+            if (!jp.length) { skipped++; continue; }
+            for (const raw of jp) { const im = await loadImg(new Blob([raw], { type: 'image/jpeg' })); pages.push({ w: im.naturalWidth, h: im.naturalHeight, bytes: raw }); }
+          } else {
+            const im = await loadImg(it.f);
+            if (/jpe?g$/i.test(it.f.type || it.f.name)) pages.push({ w: im.naturalWidth, h: im.naturalHeight, bytes: new Uint8Array(await it.f.arrayBuffer()) });
+            else pages.push(await toJpeg(it.f, 0.92));
+          }
+        }
+        if (!pages.length) { this.setState({ mbusy: false, merr: 'nopages' }); return; }
+        this._mpdf = buildPdf(pages, 2, 0);
+        this.setState({ mbusy: false, mdone: true, mpages: pages.length, mskip: skipped });
+      } catch (e) { this.setState({ mbusy: false, merr: 'fail' }); }
+    };
+    const mg2 = {
+      eyebrow: L(['MERGE', '合并']), title: L(['Merge PDFs and images into one PDF', '把 PDF 和图片合并成一个 PDF']),
+      desc: L(['Add PDFs and photos in any mix, drag order with the arrows, then merge them into a single file.', '可以混合添加 PDF 和照片,用箭头调整顺序,再合并成一个文件。']),
+      choose: L(['Add files', '添加文件']), hint: L(['PDF, JPG, PNG, WebP — add as many as you like.', '支持 PDF、JPG、PNG、WebP,数量不限。']),
+      up: L(['Move up', '上移']), down: L(['Move down', '下移']), remove: L(['Remove', '移除']),
+      note: L(['Picture-based (scanned) PDFs are merged page by page. Text-only PDFs can’t be read in the browser yet.', '图片型(扫描件)PDF 会逐页合并;纯文字 PDF 暂时无法在浏览器中读取。']),
+      items: mfiles.map((it, i) => ({ badge: it.pdf ? 'PDF' : 'IMG', name: it.f.name, sub: fmtKB(it.f.size) + ' · ' + (i + 1) + '/' + mfiles.length, up: () => mMove(i, -1), down: () => mMove(i, 1), rm: () => mRemove(i), upOp: i === 0 ? 0.35 : 1, dnOp: i === mfiles.length - 1 ? 0.35 : 1 })),
+      pick: () => { const el = document.getElementById('pw-mrg'); if (el) { el.value = ''; el.click(); } },
+      onPick: (e) => addMerge(e.target.files),
+      onDrop: (e) => { e.preventDefault(); this.setState({ drag: false }); addMerge(e.dataTransfer && e.dataTransfer.files); },
+      go: runMerge,
+      goLabel: s.mbusy ? L(['Merging…', '合并中…']) : mfiles.length ? L(['Merge ' + mfiles.length + ' file' + (mfiles.length > 1 ? 's' : ''), '合并 ' + mfiles.length + ' 个文件']) : L(['Add files to merge', '请先添加文件']),
+      goBg: mfiles.length && !s.mbusy ? '#4B372D' : '#CBB9AD', goPe: mfiles.length && !s.mbusy ? 'auto' : 'none',
+      err: s.merr === 'none' ? L(['Please choose PDF or image files.', '请选择 PDF 或图片文件。']) : s.merr === 'nopages' ? L(['No pages could be read. Text-only PDFs aren’t supported yet.', '没有读取到任何页面。暂不支持纯文字 PDF。']) : s.merr === 'fail' ? L(['Could not merge these files.', '这些文件无法合并。']) : '',
+      done: !!s.mdone,
+      doneTxt: s.mdone ? L(['Merged ' + s.mpages + ' pages into one PDF.' + (s.mskip ? ' (' + s.mskip + ' unreadable PDF skipped)' : ''), '已合并为 ' + s.mpages + ' 页的 PDF。' + (s.mskip ? '(跳过 ' + s.mskip + ' 个无法读取的 PDF)' : '')]) : '',
+      dlTxt: L(['Download PDF', '下载 PDF']),
+      dl: () => { if (this._mpdf) saveBlob('pixelway-merged.pdf', new Blob([this._mpdf], { type: 'application/pdf' })); }
+    };
+    const kr = s.kres;
+    const kp = {
+      name: s.kf ? s.kf.name + ' · ' + fmtKB(s.kf.size) : t.pfNone,
+      levels: [0, 1, 2].map((i) => ({ name: t.kzLv[i] ? L([t.kzLv[i], t.kzLv[i]]) : '', sub: t.kzLvSub[i], on: s.klv === i, bg: s.klv === i ? '#F6EEE3' : '#FFFFFF', bd: s.klv === i ? '#4B372D' : '#E4DED3', sw: s.klv === i ? '2px' : '1px', pick: () => this.setState({ klv: i, kdone: false }) })),
+      choose: chooseCmp, onPick: onCmpPick, go: runCmp,
+      goLabel: s.kbusy ? t.cvBusy : s.kf ? t.kzGo : t.pfGoNone,
+      goBg: s.kf && !s.kbusy ? '#4B372D' : '#CBB9AD', goPe: s.kf && !s.kbusy ? 'auto' : 'none',
+      err: s.kerr === 'noimg' ? t.kzNoImg : s.kerr === 'notpdf' ? t.pfNotPdf : s.kerr === 'save' ? t.saveFail : '',
+      done: s.kdone && !!kr,
+      before: kr ? fmtKB(kr.before) : '', after: kr ? fmtKB(kr.after) : '',
+      saved: kr ? t.kzSaved(Math.round((1 - kr.after / kr.before) * 100)) : '',
+      same: !!(kr && kr.after >= kr.before),
+      dl: () => { const bn = s.kf ? s.kf.name.replace(/\.[^.]+$/, '') : 'file'; if (this._kimg) saveBlob(bn + '-compressed.' + (this._kext || 'jpg'), this._kimg); else if (this._kpdf) saveBlob(bn + '-compressed.pdf', new Blob([this._kpdf], { type: 'application/pdf' })); }
+    };
+    return {
+      mg2, isMergeTool: isMg,
+      kp, isCompressTool: s.tool === 'compress',
+      pf, isPdfTool: s.tool === 'pdf',
+      menu, soon, catName: L(curCat.n), showMenu: !!curCat.groups, showNote: curCat.id === 'pdfc', isSoon: !!SOON[s.tool], showGeneric: isFlip,
+      cv, isConvTool: isConv,
+      ed, isEdit: isEdit && s.phase === 2 && epg.length > 0, isEditTool: isEdit, notEdit: !isEdit && !isConv, showOptions: !isEdit, blankPage,
+      exportHtml: exportFn, exportO: (s.expBusy || !this._blobs) ? 0.5 : 1, exportLabel: s.expBusy ? L(['Preparing…', '准备中…']) : L(['Export as HTML file', '导出为 HTML 文件']),
+      share: shareFn, shareO: s.shareBusy ? 0.6 : 1,
+      shareLabel: s.shareBusy ? t.sharing : t.share,
+      hasShare: !!s.shareCode, shareCode: s.shareCode, shareLink: link,
+      shareErrMsg: errTxt(s.shareErr) + (s.shareErr === 'share' && s.shareWhy ? ' (' + s.shareWhy + ')' : ''),
+      selectAll: (e) => { try { e.target.select(); } catch (x) {} },
+      isFlipTool: isFlip, codeIn: s.codeIn, onCode: (e) => this.setState({ codeIn: e.target.value }), openCode,
+      fb, isFlip: isFlip && s.phase === 2 && nl > 0,
+      t, accent,
+      htmlLang: zh ? 'zh-CN' : 'en',
+      ls: zh ? '0em' : '-0.03em',
+      isEn: !zh, isZh: zh,
+      pickEn: setLang('en'), pickZh: setLang('zh'),
+      enBg: zh ? 'transparent' : accent, enFg: zh ? '#6B5F54' : '#FFFFFF',
+      zhBg: zh ? accent : 'transparent', zhFg: zh ? '#FFFFFF' : '#6B5F54',
+      tabs, groups, dots, mg,
+      cur: { name: L(tool.n), desc: L(tool.d), drop: L(tool.drop), hint: L(tool.hint), busy: L(tool.busy), done: L(tool.done), dl: L(tool.dl) },
+      isIdle: s.phase === 0, isBusy: s.phase === 1, isDone: s.phase === 2 && !isFlip && !isEdit,
+      prog: s.prog, start, reset, onFiles, download,
+      accept: (isEdit || isFlip || isConv) ? 'application/pdf,.pdf,image/*' : (isReal ? 'image/*' : '*/*'),
+      errMsg: s.err ? s.err : errTxt(s.openErr),
+      demoNote: isReal ? '' : t.demo,
+      meta: isReal && this._pdf ? t.metaReal(this._pages || 0, Math.max(1, Math.round(this._pdf.length / 1024))) : (zh ? '演示结果 · 未生成真实文件' : 'Demo result · no real file produced'),
+      dropBorder: s.drag ? accent : '#C9BDA3',
+      dropGlow: s.drag ? '0 0 0 6px rgba(75,55,45,0.2)' : '0 0 0 0 rgba(75,55,45,0)',
+      onDragOver, onDragLeave, onDrop
+    };
+  }
+}
+</script>
+</body>
+</html>
