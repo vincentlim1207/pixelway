@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Pixelway Home</title>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>Pixelway 像素间</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Pixelway 像素间"><meta property="og:description" content="在浏览器里转换、压缩、合并 PDF 和图片,文件不上传。Convert, compress and merge PDFs and images in your browser."><meta property="og:image" content="https://vincentlim1207.github.io/pixelway/og-image.png"><meta property="og:url" content="https://vincentlim1207.github.io/pixelway/"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="在浏览器里转换、压缩、合并 PDF 和图片,文件不上传。Convert, compress and merge PDFs and images in your browser."><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 /* Standalone shim: browser-native download, no platform storage. */
@@ -278,7 +278,7 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
           <span class="fx-szA" style="position:absolute;left:0;right:0">12.4 MB</span>
           <span class="fx-szB" style="position:absolute;left:0;right:0;opacity:0">1.2 MB</span>
         </div>
-        <div class="fx-badge" style="position:absolute;right:20%;top:24px;padding:4px 10px;border-radius:999px;background:#E8A25C;color:#2B1B11;font:800 8px 'Plus Jakarta Sans',sans-serif;opacity:0">-90%</div>
+        <div class="fx-badge" style="position:absolute;right:20%;top:24px;padding:4px 10px;border-radius:999px;background:#E8A25C;color:#2B1B11;font:800 8px 'Plus Jakarta Sans',sans-serif;opacity:0">Smaller</div>
       </div>
       <h3 style="margin:20px 4px 0;font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-size:14px;font-weight:700;color:var(--ink,#1D1B18)">{{t.tool4h}}</h3>
       <p style="margin:8px 4px 4px;font-size:10px;line-height:1.7;color:var(--sub,#6B5F54)">{{t.tool4}}</p>
@@ -409,8 +409,8 @@ input[type=range]{accent-color:var(--olive-t,#5A6B47)}
         </div>
         <div style="display:flex;flex-direction:column;font-size:10px">
           <div style="margin-bottom:12px;font-weight:700;color:#FFFFFF">{{t.fcAbout}}</div>
-          <a href="#top" style="padding:9px 0;color:#F3E6D5">{{t.privacy}}</a>
-          <a href="#top" style="padding:9px 0;color:#F3E6D5">{{t.terms}}</a>
+          <a href="privacy.html" style="padding:9px 0;color:#F3E6D5">{{t.privacy}}</a>
+          <a href="terms.html" style="padding:9px 0;color:#F3E6D5">{{t.terms}}</a>
           <a href="#top" style="padding:9px 0;color:#F3E6D5">{{t.toTop}}</a>
         </div>
       </div>
@@ -488,8 +488,8 @@ class Component extends DCLogic {
         toolsEyebrow: 'All the tools', toolsH2: 'Everything you do with images and PDFs, in one place.',
         tool1: 'Drop in as many photos as you like, drag them into order, and combine them into one polished PDF. Page size and quality are yours to choose.', tool2: 'Turn every page of a PDF into a crisp, high-resolution JPG. Download a single page or the whole set in one click.',
         tool3h: 'Merge PDF', tool3: 'Stack several PDFs into one clean file. Drag to reorder before you merge, and everything stays in your browser.',
-        tool4h: 'Compress PDF', tool4: 'Shrink a PDF by up to 90% without visible loss. Choose your balance of size and sharpness, and see the saving before you download.',
-        tool5h: 'Flipbook PDF', tool5: 'Turn any PDF into a page-flipping book with a realistic page-turn effect, ready to share with a single link.',
+        tool4h: 'Compress files', tool4: 'Make images and picture-based PDFs smaller without changing how they look. Pick a level and see the saving before you download.',
+        tool5h: 'Flipbook PDF', tool5: 'Turn a PDF or pictures into a page-flipping book with a realistic page-curl effect. Export it as a file to share.',
         tool6h: 'Edit PDF', tool6: 'Type text, drop in images and sign your name right on the page. Reorder, rotate or delete pages as you go.',
         tryEyebrow: 'Try it', tryH2: 'Drag. Watch the size melt away.',
         tryP: 'You choose the balance between size and sharpness. See exactly what you save, before you download.',
@@ -544,8 +544,8 @@ class Component extends DCLogic {
         toolsEyebrow: '全部工具', toolsH2: '图片与 PDF 的一切操作,尽在一处。',
         tool1: '拖入多少张照片都行,拖动排好顺序,合成一份精美的 PDF。页面尺寸与画质由你决定。', tool2: '把 PDF 的每一页变成清晰的高分辨率 JPG。可只下载某一页,也可一键下载全部。',
         tool3h: '合并 PDF', tool3: '把多个 PDF 叠成一个干净的文件。合并前拖动排序,全程都在浏览器内完成。',
-        tool4h: '压缩 PDF', tool4: '体积最多缩小 90%,肉眼几乎看不出差别。自己选择大小与清晰度的平衡,下载前先看到节省多少。',
-        tool5h: '翻页 PDF', tool5: '把任何 PDF 变成带真实翻页效果的翻页书,一个链接就能分享给别人。',
+        tool4h: '压缩文件', tool4: '在不改变外观的前提下,让图片和以图片为主的 PDF 变小。选好压缩程度,下载前先看到节省了多少。',
+        tool5h: '翻页 PDF', tool5: '把 PDF 或图片变成带真实卷页效果的翻页书,导出成文件就能分享给别人。',
         tool6h: '编辑 PDF', tool6: '直接在页面上输入文字、放入图片、签上名字。边改边排序、旋转或删除页面。',
         tryEyebrow: '亲手试试', tryH2: '拖一拖,看体积缩小。',
         tryP: '体积与清晰度的平衡由你决定。下载前就能看到节省了多少。',

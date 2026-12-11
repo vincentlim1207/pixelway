@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy · Pixelway 像素间</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#FAF9F7;color:#1D1B18;font-family:'Inter','Noto Sans SC',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.75}
+header{max-width:760px;margin:0 auto;padding:24px 24px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header a.brand{display:flex;align-items:center;gap:10px;color:#1D1B18;text-decoration:none;font-weight:800}
+header svg{width:30px;height:30px}
+button{min-height:44px;padding:0 18px;border:1px solid #CDBFA9;border-radius:999px;background:transparent;color:#4B372D;font-weight:700;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 6px}h2{font-size:17px;margin:30px 0 6px}
+p,li{font-size:15px;color:#3a332d}ul{padding-left:20px}
+.sub{color:#6B5F54;font-size:13px}
+a{color:#4B372D}
+[data-l]{display:none}body.zh [data-l=zh],body.en [data-l=en]{display:block}
+body.en li[data-l=en],body.zh li[data-l=zh]{display:list-item}
+</style></head><body class="en">
+<header><a class="brand" href="./index.html"><svg viewBox="0 0 24 24" fill="none" stroke="#4B372D" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M12 6.5v11M7.2 9.25l9.6 5.5M7.2 14.75l9.6-5.5"/></svg>Pixelway 像素间</a><button id="lg" type="button">中文</button></header>
+<main>
+<div data-l="en"><h1>Privacy Policy</h1><p class="sub">Last updated: December 2026</p>
+<h2>Your files stay on your device</h2><p>Pixelway converts, compresses, merges and edits files inside your own web browser. The files you choose are not uploaded to Pixelway, and we do not have a server that receives them.</p>
+<h2>No accounts</h2><p>You do not need to sign up or log in. We do not collect your name, email or payment details.</p>
+<h2>What is stored in your browser</h2><p>Only your language choice (English or 中文) is saved in your browser so the site remembers it next time. You can clear it in your browser settings.</p>
+<h2>Third parties</h2><ul><li>Fonts are loaded from Google Fonts, so Google can see your IP address and browser details when the page loads.</li><li>This site is hosted on GitHub Pages. GitHub may keep standard access logs as described in its own privacy statement.</li></ul>
+<h2>Downloads</h2><p>Files you create are saved to your own device when you click download. Exported flipbook files contain your page images, so please only share them with people you trust.</p>
+<h2>Changes</h2><p>If this policy changes, the date above will be updated.</p></div>
+<div data-l="zh"><h1>隐私政策</h1><p class="sub">最后更新:2026 年 12 月</p>
+<h2>你的文件留在你的设备上</h2><p>Pixelway 在你自己的浏览器里完成转换、压缩、合并和编辑。你选择的文件不会上传给 Pixelway,我们也没有接收文件的服务器。</p>
+<h2>不需要账号</h2><p>使用时不需要注册或登录,我们不会收集你的姓名、邮箱或付款信息。</p>
+<h2>浏览器里保存了什么</h2><p>只有你选择的语言(English 或中文)会保存在浏览器里,方便下次打开时记住。你可以在浏览器设置里清除。</p>
+<h2>第三方服务</h2><ul><li>页面字体来自 Google Fonts,所以页面加载时 Google 可以看到你的 IP 地址和浏览器信息。</li><li>本网站托管在 GitHub Pages,GitHub 可能按照它自己的隐私声明保存常规的访问记录。</li></ul>
+<h2>下载的文件</h2><p>你点击下载后,生成的文件会保存在你自己的设备上。导出的翻页书文件包含你的页面图片,请只分享给你信任的人。</p>
+<h2>政策变更</h2><p>如果本政策有变更,上方的日期会同步更新。</p></div>
+<p class="sub" data-l="en"><a href="./index.html">&larr; Back to home</a></p><p class="sub" data-l="zh"><a href="./index.html">&larr; 返回首页</a></p>
+</main>
+<script>
+var z='en';try{z=localStorage.getItem('pw-lang')==='zh'?'zh':'en'}catch(e){}
+function set(v){document.body.className=v;document.documentElement.lang=v==='zh'?'zh':'en';document.getElementById('lg').textContent=v==='zh'?'EN':'中文';try{localStorage.setItem('pw-lang',v)}catch(e){}}
+document.getElementById('lg').onclick=function(){set(document.body.className==='zh'?'en':'zh')};set(z);
+</script></body></html>
