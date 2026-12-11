@@ -25,8 +25,6 @@ window.claude = { use: async function (name) {
 <helmet>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;800;900&family=Playfair+Display:wght@400;700&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-html[data-theme="dark"]{color-scheme:dark;--bg:#16130F;--ink:#F0EBE3;--card:#211D18;--line:#3B342C;--sub:#B3A799;--tint:#2B241E;--brand-t:#E6CDB7;--brand-b:#8A624A;--olive-t:#A9BF8E;--dis:#463D34;--err:#F0937D}
-html[data-theme="dark"] .lift:hover{border-color:#8A9A76}
 body{margin:0;background:var(--bg,#FAF9F7);font-family:'Inter','Noto Sans SC',system-ui,sans-serif;color:var(--ink,#1D1B18)}
 *{box-sizing:border-box}
 a{color:var(--ink,#1D1B18);text-decoration:none}
@@ -74,7 +72,6 @@ button{font-family:inherit;cursor:pointer}
   </a>
   <div style="margin-left:auto;display:flex;align-items:center;gap:14px">
     <a class="navhome" href="Main.dc.html" style="padding:12px 0;font-size:10px;font-weight:500">{{t.home}}</a>
-    <button class="dk-s" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0;border:1px solid var(--line,#CDBFA9);border-radius:999px;background:transparent;color:var(--brand-t,#4B372D)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{themeIcon}}"/></svg></button>
     <div role="group" aria-label="Language" style="display:inline-flex;padding:3px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF)">
       <button class="dk-s" aria-pressed="{{isEn}}" onClick="{{pickEn}}" style="min-height:44px;min-width:48px;padding:0 14px;border:0;border-radius:999px;font-size:10px;font-weight:600;transition:background .3s,color .3s;background:{{enBg}};color:{{enFg}}">EN</button>
       <button class="dk-s" aria-pressed="{{isZh}}" onClick="{{pickZh}}" style="min-height:44px;min-width:48px;padding:0 14px;border:0;border-radius:999px;font-size:10px;font-weight:600;transition:background .3s,color .3s;background:{{zhBg}};color:{{zhFg}}">中文</button>
@@ -604,7 +601,6 @@ button{font-family:inherit;cursor:pointer}
 class Component extends DCLogic {
   componentDidMount() {
     try { const v = window.localStorage.getItem('pw-lang'); if (v === 'zh' || v === 'en') this.setState({ lang: v }); } catch (e) {}
-    try { let th = null; try { th = window.localStorage.getItem('pw-theme'); } catch (e2) {} if (th !== 'dark' && th !== 'light') th = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', th); this.setState({ theme: th }); } catch (e) {}
     try {
       const m = /[?&#]book=([A-Za-z0-9]+)/.exec((window.location.search || '') + '&' + (window.location.hash || ''));
       if (m) this.openBook(m[1]);
@@ -1262,7 +1258,6 @@ class Component extends DCLogic {
     };
     const reset = () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this.setState({ kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
     const setTool = (id) => () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this.setState({ kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, tool: id, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
-    const setTheme = () => { const v = s.theme === 'dark' ? 'light' : 'dark'; try { window.localStorage.setItem('pw-theme', v); } catch (e) {} try { document.documentElement.setAttribute('data-theme', v); } catch (e) {} this.setState({ theme: v }); };
     const setLang = (v) => () => { try { window.localStorage.setItem('pw-lang', v); } catch (e) {} this.setState({ lang: v }); };
     const onDragOver = (e) => { e.preventDefault(); if (!(this.state || {}).drag) this.setState({ drag: true }); };
     const onDragLeave = () => this.setState({ drag: false });
@@ -1646,7 +1641,6 @@ class Component extends DCLogic {
       htmlLang: zh ? 'zh-CN' : 'en',
       ls: zh ? '0em' : '-0.03em',
       isEn: !zh, isZh: zh,
-      toggleTheme: setTheme, themeLabel: s.theme === 'dark' ? (zh ? '切换到浅色模式' : 'Switch to light mode') : (zh ? '切换到深色模式' : 'Switch to dark mode'), themeIcon: s.theme === 'dark' ? 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' : 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',
       pickEn: setLang('en'), pickZh: setLang('zh'),
       enBg: zh ? 'transparent' : accent, enFg: zh ? 'var(--sub,#6B5F54)' : '#FFFFFF',
       zhBg: zh ? accent : 'transparent', zhFg: zh ? '#FFFFFF' : 'var(--sub,#6B5F54)',
