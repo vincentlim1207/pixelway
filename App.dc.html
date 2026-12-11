@@ -292,6 +292,7 @@ button{font-family:inherit;cursor:pointer}
       </sc-if>
     </div>
     <button class="mg-in" onClick="{{pf.go}}" style="width:100%;min-height:52px;margin-top:20px;border:0;border-radius:14px;background:{{pf.goBg}};color:#FFFFFF;font-weight:700;font-size:12px;pointer-events:{{pf.goPe}}">{{pf.goLabel}}</button>
+    <sc-if value="{{pf.busy}}" hint-placeholder-val="{{false}}"><div role="progressbar" style="margin-top:10px"><div style="height:6px;border-radius:99px;background:#E6DDD2;overflow:hidden"><div style="height:100%;width:{{pf.pw}}%;background:#5A6B47;border-radius:99px;transition:width .25s"></div></div><div style="margin-top:6px;font-size:10px;font-weight:600;color:#6B5E54">{{pf.pt}}</div></div></sc-if>
     <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{pf.err}}</div>
     <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{t.pfNote}}</div>
 
@@ -338,6 +339,7 @@ button{font-family:inherit;cursor:pointer}
       </sc-for>
     </div>
     <button class="mg-in" onClick="{{mg2.go}}" style="width:100%;min-height:52px;margin-top:18px;border:0;border-radius:14px;background:{{mg2.goBg}};color:#FFFFFF;font-weight:700;font-size:12px;pointer-events:{{mg2.goPe}}">{{mg2.goLabel}}</button>
+    <sc-if value="{{mg2.busy}}" hint-placeholder-val="{{false}}"><div role="progressbar" style="margin-top:10px"><div style="height:6px;border-radius:99px;background:#E6DDD2;overflow:hidden"><div style="height:100%;width:{{mg2.pw}}%;background:#5A6B47;border-radius:99px;transition:width .25s"></div></div><div style="margin-top:6px;font-size:10px;font-weight:600;color:#6B5E54">{{mg2.pt}}</div></div></sc-if>
     <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{mg2.err}}</div>
     <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{mg2.note}}</div>
     <sc-if value="{{mg2.done}}" hint-placeholder-val="{{false}}">
@@ -369,6 +371,7 @@ button{font-family:inherit;cursor:pointer}
       </sc-for>
     </div>
     <button class="mg-in" onClick="{{kp.go}}" style="width:100%;min-height:52px;margin-top:18px;border:0;border-radius:14px;background:{{kp.goBg}};color:#FFFFFF;font-weight:700;font-size:12px;pointer-events:{{kp.goPe}}">{{kp.goLabel}}</button>
+    <sc-if value="{{kp.busy}}" hint-placeholder-val="{{false}}"><div role="progressbar" style="margin-top:10px"><div style="height:6px;border-radius:99px;background:#E6DDD2;overflow:hidden"><div style="height:100%;width:{{kp.pw}}%;background:#5A6B47;border-radius:99px;transition:width .25s"></div></div><div style="margin-top:6px;font-size:10px;font-weight:600;color:#6B5E54">{{kp.pt}}</div></div></sc-if>
     <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{kp.err}}</div>
     <div style="margin-top:8px;font-size:9px;line-height:1.6;color:var(--sub,#8A7C6E)">{{t.kzNote}}</div>
 
@@ -558,6 +561,7 @@ button{font-family:inherit;cursor:pointer}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
         {{cv.goLabel}}
       </button>
+      <sc-if value="{{cv.busy}}" hint-placeholder-val="{{false}}"><div role="progressbar" style="margin-top:10px"><div style="height:6px;border-radius:99px;background:#E6DDD2;overflow:hidden"><div style="height:100%;width:{{cv.pw}}%;background:#5A6B47;border-radius:99px;transition:width .25s"></div></div><div style="margin-top:6px;font-size:10px;font-weight:600;color:#6B5E54">{{cv.pt}}</div></div></sc-if>
       <div role="status" style="margin-top:10px;font-size:10px;font-weight:600;color:#A4472F">{{cv.err}}</div>
 
       <sc-if value="{{cv.done}}" hint-placeholder-val="{{false}}">
@@ -624,6 +628,8 @@ class Component extends DCLogic {
     const accent = this.props.accent ?? '#4B372D';
     const zh = s.lang === 'zh';
     const L = (pair) => (zh ? pair[1] : pair[0]);
+    const pw = () => (s.bof ? Math.max(3, Math.min(100, Math.round(((s.bn || 0) / s.bof) * 100))) : 4);
+    const pt = () => (s.bof ? (zh ? '处理中 ' : 'Processing ') + (s.bn || 0) + ' / ' + s.bof : (zh ? '正在读取文件…' : 'Reading file…'));
 
     const TOOLS = [
       {
@@ -937,11 +943,13 @@ class Component extends DCLogic {
       syncC();
     };
     const fmtKB = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+    const tick = () => new Promise((r) => setTimeout(r, 0));
+    const setProg = async (n, of) => { this.setState({ bn: n, bof: of }); await tick(); };
     const runConv = async () => {
       const st = this.state || {}; const files = this._cfiles || [];
       if (!files.length || st.cbusy) return;
       const fm = CFM[st.cfmt || 0]; const q = (st.cq || 90) / 100; const mx = CMAX[st.cmax || 0];
-      this.setState({ cbusy: true, cdone: false, cerr: '' });
+      this.setState({ cbusy: true, cdone: false, cerr: '', bn: 0, bof: 0 }); await tick();
       try {
         const outs = []; const jp = []; let pdfBad = false;
         const items = [];
@@ -954,7 +962,9 @@ class Component extends DCLogic {
           } else items.push({ name: f.name, size: f.size, blob: f });
         }
         if (!items.length) throw { pdfNo: true };
+        let ci = 0;
         for (const f of items) {
+          await setProg(ci++, items.length);
           const im = await loadImg(f.blob);
           let w = im.naturalWidth, h = im.naturalHeight;
           if (mx && Math.max(w, h) > mx) { const k = mx / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
@@ -970,6 +980,7 @@ class Component extends DCLogic {
           if (fm.ext === 'pdf') jp.push({ w, h, bytes: new Uint8Array(await blob.arrayBuffer()) });
           else outs.push({ name: base + '.' + fm.ext, blob, src: f.size });
         }
+        await setProg(items.length, items.length);
         if (fm.ext === 'pdf') {
           const pdf = buildPdf(jp, 2, 0);
           outs.push({ name: 'pixelway-images.pdf', blob: new Blob([pdf], { type: 'application/pdf' }), src: files.reduce((a, f) => a + f.size, 0) });
@@ -1034,7 +1045,7 @@ class Component extends DCLogic {
     const runPdf = async () => {
       const st = this.state || {}; const f = this._pfile;
       if (!f || st.pbusy) return;
-      this.setState({ pbusy: true, pdone: false, perr: '' });
+      this.setState({ pbusy: true, pdone: false, perr: '', bn: 0, bof: 0 }); await tick();
       try {
         const imgs = extractJpegs(new Uint8Array(await f.arrayBuffer()));
         if (!imgs.length) { this.setState({ pbusy: false, perr: 'noimg' }); return; }
@@ -1042,6 +1053,7 @@ class Component extends DCLogic {
         const base = f.name.replace(/\.[^.]+$/, '') || 'pdf';
         const outs = [];
         for (let i = 0; i < imgs.length; i++) {
+          await setProg(i, imgs.length);
           const nm = base + '-' + (i + 1) + (png ? '.png' : '.jpg');
           const raw = new Blob([imgs[i]], { type: 'image/jpeg' });
           if (!png && k === 1 && q >= 0.99) { outs.push({ name: nm, blob: raw }); continue; }
@@ -1074,7 +1086,7 @@ class Component extends DCLogic {
     const runCmp = async () => {
       const st = this.state || {}; const f = this._kfile;
       if (!f || st.kbusy) return;
-      this.setState({ kbusy: true, kdone: false, kerr: '' });
+      this.setState({ kbusy: true, kdone: false, kerr: '', bn: 0, bof: 0 }); await tick();
       try {
         if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) {
           const lvI = KLV[st.klv === undefined ? 1 : st.klv];
@@ -1098,7 +1110,9 @@ class Component extends DCLogic {
         if (!imgs.length) { this.setState({ kbusy: false, kerr: 'noimg' }); return; }
         const lv = KLV[st.klv === undefined ? 1 : st.klv];
         const list = [];
+        let ki = 0;
         for (const raw of imgs) {
+          await setProg(ki++, imgs.length);
           let w = 0, h = 0, bytes = raw;
           const rb = new Blob([raw], { type: 'image/jpeg' });
           try {
@@ -1460,6 +1474,7 @@ class Component extends DCLogic {
       maxOpts: CMAX.map((m, i) => ({ text: m ? m + ' px' : t.cvOrig, on: s.cmax === i, bg: s.cmax === i ? '#4B372D' : 'transparent', fg: s.cmax === i ? '#FFFFFF' : '#4B372D', pick: () => this.setState({ cmax: i }) })),
       bg: s.cbg, setBg: (e) => this.setState({ cbg: e.target.value }),
       isPdf: cfm.ext === 'pdf',
+      busy: !!s.cbusy, pw: pw(), pt: pt(),
       goLabel: s.cbusy ? t.cvBusy : nc ? t.cvGo(nc) : t.cvStart,
       goBg: nc && !s.cbusy ? '#4B372D' : '#CBB9AD', goPe: nc && !s.cbusy ? 'auto' : 'none',
       go: runConv, clear: () => { this._cfiles = []; this._cres = []; this.setState({ cn: [], cdone: false, cerr: '', cres: [] }); },
@@ -1488,6 +1503,7 @@ class Component extends DCLogic {
       scaleOpts: [t.pfOrig, '0.75×', '0.5×'].map((n, i) => ({ v: i, text: n, sel: s.pscale === i })), scaleIdx: s.pscale, setScale: (e) => this.setState({ pscale: Number(e.target.value), pdone: false }),
       q: s.pq, setQ: (e) => this.setState({ pq: Number(e.target.value), pdone: false }), showQ: s.pfmt === 0,
       choose: choosePdf, onPick: onPdfPick, go: runPdf,
+      busy: !!s.pbusy, pw: pw(), pt: pt(),
       goLabel: s.pbusy ? t.cvBusy : s.pf ? t.pfGo : t.pfGoNone,
       goBg: s.pf && !s.pbusy ? '#4B372D' : '#CBB9AD', goPe: s.pf && !s.pbusy ? 'auto' : 'none',
       err: s.perr === 'noimg' ? t.pfNoImg : s.perr === 'notpdf' ? t.pfNotPdf : '',
@@ -1507,10 +1523,12 @@ class Component extends DCLogic {
     const mRemove = (i) => { (this._mf || []).splice(i, 1); this._mpdf = null; this.setState({ mdone: false, mn: ((this.state || {}).mn || 0) + 1 }); };
     const runMerge = async () => {
       const a = this._mf || []; if (!a.length || (this.state || {}).mbusy) return;
-      this.setState({ mbusy: true, mdone: false, merr: '' });
+      this.setState({ mbusy: true, mdone: false, merr: '', bn: 0, bof: 0 }); await tick();
       try {
         const pages = []; let skipped = 0;
+        let mi = 0;
         for (const it of a) {
+          await setProg(mi++, a.length);
           if (it.pdf) {
             const jp = extractJpegs(new Uint8Array(await it.f.arrayBuffer()));
             if (!jp.length) { skipped++; continue; }
@@ -1537,6 +1555,7 @@ class Component extends DCLogic {
       onPick: (e) => addMerge(e.target.files),
       onDrop: (e) => { e.preventDefault(); this.setState({ drag: false }); addMerge(e.dataTransfer && e.dataTransfer.files); },
       go: runMerge,
+      busy: !!s.mbusy, pw: pw(), pt: pt(),
       goLabel: s.mbusy ? L(['Merging…', '合并中…']) : mfiles.length ? L(['Merge ' + mfiles.length + ' file' + (mfiles.length > 1 ? 's' : ''), '合并 ' + mfiles.length + ' 个文件']) : L(['Add files to merge', '请先添加文件']),
       goBg: mfiles.length && !s.mbusy ? '#4B372D' : '#CBB9AD', goPe: mfiles.length && !s.mbusy ? 'auto' : 'none',
       err: s.merr === 'none' ? L(['Please choose PDF or image files.', '请选择 PDF 或图片文件。']) : s.merr === 'nopages' ? L(['No pages could be read. Text-only PDFs aren’t supported yet.', '没有读取到任何页面。暂不支持纯文字 PDF。']) : s.merr === 'fail' ? L(['Could not merge these files.', '这些文件无法合并。']) : '',
@@ -1550,6 +1569,7 @@ class Component extends DCLogic {
       name: s.kf ? s.kf.name + ' · ' + fmtKB(s.kf.size) : t.pfNone,
       levels: [0, 1, 2].map((i) => ({ name: t.kzLv[i] ? L([t.kzLv[i], t.kzLv[i]]) : '', sub: t.kzLvSub[i], on: s.klv === i, bg: s.klv === i ? '#F6EEE3' : '#FFFFFF', bd: s.klv === i ? '#4B372D' : '#E4DED3', sw: s.klv === i ? '2px' : '1px', pick: () => this.setState({ klv: i, kdone: false }) })),
       choose: chooseCmp, onPick: onCmpPick, go: runCmp,
+      busy: !!s.kbusy, pw: pw(), pt: pt(),
       goLabel: s.kbusy ? t.cvBusy : s.kf ? t.kzGo : t.pfGoNone,
       goBg: s.kf && !s.kbusy ? '#4B372D' : '#CBB9AD', goPe: s.kf && !s.kbusy ? 'auto' : 'none',
       err: s.kerr === 'noimg' ? t.kzNoImg : s.kerr === 'notpdf' ? t.pfNotPdf : s.kerr === 'save' ? t.saveFail : '',
