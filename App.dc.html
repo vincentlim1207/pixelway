@@ -76,12 +76,12 @@ button{font-family:inherit;cursor:pointer}
       <button class="dk-s" aria-pressed="{{isEn}}" onClick="{{pickEn}}" style="min-height:44px;min-width:48px;padding:0 14px;border:0;border-radius:999px;font-size:10px;font-weight:600;transition:background .3s,color .3s;background:{{enBg}};color:{{enFg}}">EN</button>
       <button class="dk-s" aria-pressed="{{isZh}}" onClick="{{pickZh}}" style="min-height:44px;min-width:48px;padding:0 14px;border:0;border-radius:999px;font-size:10px;font-weight:600;transition:background .3s,color .3s;background:{{zhBg}};color:{{zhFg}}">中文</button>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);font-size:10px;font-weight:600">
+    <button class="dk-s" onClick="{{au.openIt}}" style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border:1px solid var(--line,#E4DED3);border-radius:999px;background:var(--card,#FFFFFF);color:inherit;font-size:10px;font-weight:600;cursor:pointer">
       <span style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--brand-b,#4B372D);color:#FFFFFF">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
       </span>
-      {{t.guest}}
-    </div>
+      {{au.chip}}
+    </button>
   </div>
 </div>
 </header>
@@ -595,11 +595,40 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </main>
 
+<sc-if value="{{au.open}}" hint-placeholder-val="{{false}}">
+<div onClick="{{au.close}}" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(29,27,24,0.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">
+  <div role="dialog" aria-modal="true" aria-label="{{au.title}}" onClick="{{au.stop}}" style="position:relative;width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:28px 26px 24px;border:1px solid rgba(255,255,255,0.7);border-radius:28px;background:rgba(250,249,247,0.8);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);box-shadow:0 24px 70px rgba(29,27,24,0.28);box-sizing:border-box">
+    <button class="dk-s" onClick="{{au.close}}" aria-label="{{au.closeLabel}}" title="{{au.closeLabel}}" style="position:absolute;top:14px;right:14px;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--sub,#6B5F54)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div style="font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;font-weight:800;font-size:24px;letter-spacing:-0.02em;padding-right:34px">{{au.title}}</div>
+    <div style="margin-top:6px;font-size:12px;color:var(--sub,#6B5F54)">{{au.sub}}</div>
+    <div role="tablist" style="display:flex;gap:4px;margin-top:18px;padding:4px;border-radius:16px;background:rgba(75,55,45,0.08)">
+      <button role="tab" onClick="{{au.pickIn}}" style="flex:1;min-height:44px;border:0;border-radius:12px;font-size:11px;font-weight:700;background:{{au.inBg}};color:{{au.inFg}};box-shadow:{{au.inSh}}">{{au.tabIn}}</button>
+      <button role="tab" onClick="{{au.pickUp}}" style="flex:1;min-height:44px;border:0;border-radius:12px;font-size:11px;font-weight:700;background:{{au.upBg}};color:{{au.upFg}};box-shadow:{{au.upSh}}">{{au.tabUp}}</button>
+    </div>
+    <form onSubmit="{{au.submit}}" autocomplete="off">
+      <sc-if value="{{au.isUp}}" hint-placeholder-val="{{false}}">
+        <label for="pw-au-name" style="display:block;margin:16px 0 6px;font-size:10px;font-weight:700;color:var(--ink,#1D1B18)">{{au.nameL}}</label>
+        <input id="pw-au-name" type="text" placeholder="{{au.namePh}}" style="width:100%;min-height:48px;padding:0 16px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:rgba(255,255,255,0.7);color:var(--ink,#1D1B18);font:500 13px 'Inter','Noto Sans SC',sans-serif;box-sizing:border-box">
+      </sc-if>
+      <label for="pw-au-mail" style="display:block;margin:16px 0 6px;font-size:10px;font-weight:700;color:var(--ink,#1D1B18)">{{au.emailL}}</label>
+      <input id="pw-au-mail" type="email" placeholder="{{au.emailPh}}" style="width:100%;min-height:48px;padding:0 16px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:rgba(255,255,255,0.7);color:var(--ink,#1D1B18);font:500 13px 'Inter','Noto Sans SC',sans-serif;box-sizing:border-box">
+      <label for="pw-au-pass" style="display:block;margin:16px 0 6px;font-size:10px;font-weight:700;color:var(--ink,#1D1B18)">{{au.passL}}</label>
+      <input id="pw-au-pass" type="password" placeholder="{{au.passPh}}" style="width:100%;min-height:48px;padding:0 16px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:rgba(255,255,255,0.7);color:var(--ink,#1D1B18);font:500 13px 'Inter','Noto Sans SC',sans-serif;box-sizing:border-box">
+      <button type="submit" class="dk-s" style="width:100%;min-height:52px;margin-top:20px;border:0;border-radius:16px;background:var(--brand-b,#4B372D);color:#FFFFFF;font-size:13px;font-weight:800">{{au.go}}</button>
+    </form>
+    <sc-if value="{{au.hasMsg}}" hint-placeholder-val="{{false}}">
+      <div role="status" style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(90,107,71,0.14);color:var(--ink,#1D1B18);font-size:11px;font-weight:600;line-height:1.5">{{au.msg}}</div>
+    </sc-if>
+    <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--line,#E4DED3);border-radius:14px;background:rgba(255,255,255,0.5);color:var(--sub,#6B5F54);font-size:10px;line-height:1.55">{{au.note}}</div>
+  </div>
+</div>
+</sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4B372D","options":["#4B372D","#5A6B47","#5A6B47","#2F4F3E"]},"$preview":{"width":1440,"height":960}}'>
 class Component extends DCLogic {
   componentDidMount() {
+    try { this._ak = (e) => { if (e.key === 'Escape' && this.state.authOpen) this.setState({ authOpen: false }); }; window.addEventListener('keydown', this._ak); } catch (e) {}
     try { const v = window.localStorage.getItem('pw-lang'); if (v === 'zh' || v === 'en') this.setState({ lang: v }); } catch (e) {}
     try {
       const m = /[?&#]book=([A-Za-z0-9]+)/.exec((window.location.search || '') + '&' + (window.location.hash || ''));
@@ -624,7 +653,7 @@ class Component extends DCLogic {
     }
   }
   renderVals() {
-    const s = Object.assign({ lang: 'en', tool: 'convert', cat: 'img', phase: 0, prog: 0, drag: false, opts: {}, mag: null, err: '', fb: 0, last: -1, cnt: 0, shareBusy: false, shareCode: '', shareErr: '', codeIn: '', sharedView: false, epi: 0, items: {}, esel: 0, cn: [], cfmt: 0, cmore: false, cq: 90, cmax: 0, cbg: '#FFFFFF', cbusy: false, cdone: false, cerr: '', cres: [], pf: null, pfmt: 0, pscale: 0, pq: 92, pbusy: false, pdone: false, perr: '', pres: [], kf: null, klv: 1, kbusy: false, kdone: false, kerr: '', kres: null }, this.state || {});
+    const s = Object.assign({ authOpen: false, authTab: 'in', authMsg: '', lang: 'en', tool: 'convert', cat: 'img', phase: 0, prog: 0, drag: false, opts: {}, mag: null, err: '', fb: 0, last: -1, cnt: 0, shareBusy: false, shareCode: '', shareErr: '', codeIn: '', sharedView: false, epi: 0, items: {}, esel: 0, cn: [], cfmt: 0, cmore: false, cq: 90, cmax: 0, cbg: '#FFFFFF', cbusy: false, cdone: false, cerr: '', cres: [], pf: null, pfmt: 0, pscale: 0, pq: 92, pbusy: false, pdone: false, perr: '', pres: [], kf: null, klv: 1, kbusy: false, kdone: false, kerr: '', kres: null }, this.state || {});
     const accent = 'var(--brand-b,' + (this.props.accent ?? '#4B372D') + ')';
     const zh = s.lang === 'zh';
     const L = (pair) => (zh ? pair[1] : pair[0]);
@@ -1258,6 +1287,25 @@ class Component extends DCLogic {
     };
     const reset = () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this.setState({ kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
     const setTool = (id) => () => { resetTimers(); this._pdf = null; this._leaves = null; this._epages = null; this._cfiles = []; this._cres = []; this._kfile = null; this._kpdf = null; this._kimg = null; this.setState({ kf: null, kdone: false, kerr: '', kres: null, cn: [], cdone: false, cerr: '', cres: [], epi: 0, items: {}, esel: 0, tool: id, phase: 0, prog: 0, err: '', fb: 0, shareCode: '', shareErr: '', sharedView: false }); };
+    const au = {
+      open: !!s.authOpen, isUp: s.authTab === 'up', hasMsg: !!s.authMsg, msg: s.authMsg,
+      openIt: () => this.setState({ authOpen: true, authMsg: '' }),
+      close: () => this.setState({ authOpen: false, authMsg: '' }),
+      stop: (e) => { try { e.stopPropagation(); } catch (x) {} },
+      pickIn: () => this.setState({ authTab: 'in', authMsg: '' }),
+      pickUp: () => this.setState({ authTab: 'up', authMsg: '' }),
+      submit: (e) => { try { e.preventDefault(); } catch (x) {} this.setState({ authMsg: zh ? '账户功能目前只是预览:没有发送或保存任何信息,暂时还不能真正登录。' : 'Accounts are a preview only: nothing was sent or saved, and you can’t actually sign in yet.' }); },
+      title: s.authTab === 'up' ? (zh ? '创建账户' : 'Create your account') : (zh ? '欢迎回来' : 'Welcome back'),
+      sub: s.authTab === 'up' ? (zh ? '创建你的 Pixelway 账户。' : 'Create your Pixelway account.') : (zh ? '登录你的 Pixelway 账户。' : 'Sign in to your Pixelway account.'),
+      tabIn: zh ? '登录' : 'Sign in', tabUp: zh ? '创建账户' : 'Create account',
+      inBg: s.authTab === 'in' ? 'var(--card,#FFFFFF)' : 'transparent', inFg: s.authTab === 'in' ? 'var(--brand-t,#4B372D)' : 'var(--sub,#6B5F54)', inSh: s.authTab === 'in' ? '0 2px 8px rgba(75,55,45,0.14)' : 'none',
+      upBg: s.authTab === 'up' ? 'var(--card,#FFFFFF)' : 'transparent', upFg: s.authTab === 'up' ? 'var(--brand-t,#4B372D)' : 'var(--sub,#6B5F54)', upSh: s.authTab === 'up' ? '0 2px 8px rgba(75,55,45,0.14)' : 'none',
+      nameL: zh ? '姓名' : 'Name', emailL: zh ? '电子邮箱' : 'Email', passL: zh ? '密码' : 'Password',
+      namePh: zh ? '你的名字' : 'Your name', emailPh: 'you@example.com', passPh: zh ? '至少 8 个字符' : 'At least 8 characters',
+      go: s.authTab === 'up' ? (zh ? '创建账户' : 'Create account') : (zh ? '登录' : 'Sign in'),
+      note: zh ? 'Pixelway 目前不需要账户,所有功能都可以直接使用。这个窗口只是预览,没有连接任何账户服务,不会发送或保存你输入的内容。' : 'Pixelway doesn’t need an account yet. Everything works without one. This window is only a preview: it isn’t connected to any account service and nothing you type is sent or saved.',
+      closeLabel: zh ? '关闭' : 'Close', chip: zh ? '登录' : 'Sign in'
+    };
     const setLang = (v) => () => { try { window.localStorage.setItem('pw-lang', v); } catch (e) {} this.setState({ lang: v }); };
     const onDragOver = (e) => { e.preventDefault(); if (!(this.state || {}).drag) this.setState({ drag: true }); };
     const onDragLeave = () => this.setState({ drag: false });
@@ -1641,6 +1689,7 @@ class Component extends DCLogic {
       htmlLang: zh ? 'zh-CN' : 'en',
       ls: zh ? '0em' : '-0.03em',
       isEn: !zh, isZh: zh,
+      au: au,
       pickEn: setLang('en'), pickZh: setLang('zh'),
       enBg: zh ? 'transparent' : accent, enFg: zh ? 'var(--sub,#6B5F54)' : '#FFFFFF',
       zhBg: zh ? accent : 'transparent', zhFg: zh ? '#FFFFFF' : 'var(--sub,#6B5F54)',
